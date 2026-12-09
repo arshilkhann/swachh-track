@@ -1,0 +1,571 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum TenantStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum UserRole {
+  CITIZEN
+  DRIVER
+  SUPERVISOR
+  ADMIN
+}
+
+enum RecordStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum VehicleStatus {
+  ACTIVE
+  MAINTENANCE
+  INACTIVE
+}
+
+enum WasteType {
+  WET
+  DRY
+  E_WASTE
+  HOSPITAL
+  GREEN
+  CD_WASTE
+}
+
+enum PriorityLevel {
+  High
+  Medium
+  Low
+}
+
+enum ComplaintStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  ASSIGNED
+  IN_PROGRESS
+  PENDING_VERIFICATION
+  RESOLVED
+  REJECTED
+}
+
+enum AssignmentStatus {
+  ACTIVE
+  REASSIGNED
+  COMPLETED
+  CANCELLED
+}
+
+enum EvidenceKind {
+  BEFORE
+  AFTER
+}
+
+enum FeedbackRating {
+  satisfied
+  neutral
+  unsatisfied
+}
+
+enum EventPickupStatus {
+  REQUESTED
+  DISPATCH_APPROVED
+  COMPLETED
+  DECLINED
+}
+
+enum NotificationSeverity {
+  info
+  warning
+  critical
+  success
+}
+
+enum NotificationCategory {
+  VEHICLE_NEARBY
+  SYSTEM_CRITICAL
+  COMPLAINT_UPDATE
+  EVENT_DISPATCH
+}
+
+model Tenant {
+  id        String       @id @default(uuid())
+  slug      String       @unique
+  name      String
+  city      String
+  state     String
+  timezone  String       @default("Asia/Kolkata")
+  status    TenantStatus @default(ACTIVE)
+  createdAt DateTime     @default(now()) @map("created_at")
+  updatedAt DateTime     @updatedAt @map("updated_at")
+
+  users            User[]
+  refreshSessions  RefreshSession[]
+  wards            Ward[]
+  areas            Area[]
+  wasteCategories  WasteCategory[]
+  vehicles         Vehicle[]
+  schedules        CollectionSchedule[]
+  complaints       Complaint[]
+  statusHistory    ComplaintStatusHistory[]
+  assignments      Assignment[]
+  evidences        EvidenceAttachment[]
+  feedbacks        ComplaintFeedback[]
+  vehicleRoutes    VehicleRoute[]
+  routeStops       VehicleRouteStop[]
+  pinnedStops      PinnedRouteStop[]
+  eventRequests    EventPickupRequest[]
+  notifications    Notification[]
+  auditLogs        AuditLog[]
+
+  @@map("tenants")
+}
+
+model User {
+  id            String       @id @default(uuid())
+  tenantId      String       @map("tenant_id")
+  name          String
+  email         String
+  phone         String?
+  passwordHash  String       @map("password_hash")
+  role          UserRole     @default(CITIZEN)
+  scope         String       @default("Nashik Municipal Corporation")
+  driverCode    String?      @map("driver_code")
+  vehicleNumber String?      @map("vehicle_number")
+  status        RecordStatus @default(ACTIVE)
+  createdAt     DateTime     @default(now()) @map("created_at")
+  updatedAt     DateTime     @updatedAt @map("updated_at")
+
+  tenant               Tenant                   @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  refreshSessions      RefreshSession[]
+  submittedComplaints  Complaint[]              @relation("CitizenComplaints")
+  assignedComplaints   Complaint[]              @relation("DriverComplaints")
+  statusHistoryEntries ComplaintStatusHistory[]
+  driverAssignments    Assignment[]             @relation("DriverAssignments")
+  createdAssignments   Assignment[]             @relation("SupervisorAssignments")
+  uploadedEvidences    EvidenceAttachment[]
+  feedbacks            ComplaintFeedback[]
+  pinnedStops          PinnedRouteStop[]
+  citizenEventRequests EventPickupRequest[]     @relation("CitizenEvents")
+  driverEventRequests  EventPickupRequest[]     @relation("DriverEvents")
+  notifications        Notification[]
+  auditLogs            AuditLog[]
+
+  @@unique([tenantId, email])
+  @@unique([tenantId, driverCode])
+  @@index([tenantId, role, status])
+  @@map("users")
+}
+
+model RefreshSession {
+  id        String    @id @default(uuid())
+  tenantId  String    @map("tenant_id")
+  userId    String    @map("user_id")
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at")
+  revokedAt DateTime? @map("revoked_at")
+  userAgent String?   @map("user_agent")
+  ipAddress String?   @map("ip_address")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, userId, revokedAt])
+  @@map("refresh_sessions")
+}
+
+model Ward {
+  id        String       @id @default(uuid())
+  tenantId  String       @map("tenant_id")
+  code      String
+  name      String
+  zone      String
+  status    RecordStatus @default(ACTIVE)
+  createdAt DateTime     @default(now()) @map("created_at")
+  updatedAt DateTime     @updatedAt @map("updated_at")
+
+  tenant     Tenant      @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  areas      Area[]
+  complaints Complaint[]
+
+  @@unique([tenantId, code])
+  @@index([tenantId, status])
+  @@map("wards")
+}
+
+model Area {
+  id        String       @id @default(uuid())
+  tenantId  String       @map("tenant_id")
+  wardId    String       @map("ward_id")
+  name      String
+  status    RecordStatus @default(ACTIVE)
+  createdAt DateTime     @default(now()) @map("created_at")
+  updatedAt DateTime     @updatedAt @map("updated_at")
+
+  tenant     Tenant      @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  ward       Ward        @relation(fields: [wardId], references: [id], onDelete: Restrict)
+  complaints Complaint[]
+
+  @@unique([tenantId, wardId, name])
+  @@index([tenantId, wardId, status])
+  @@map("areas")
+}
+
+model WasteCategory {
+  id               String       @id @default(uuid())
+  tenantId         String       @map("tenant_id")
+  key              String
+  label            String
+  defaultWasteType WasteType    @map("default_waste_type")
+  description      String?
+  status           RecordStatus @default(ACTIVE)
+  createdAt        DateTime     @default(now()) @map("created_at")
+  updatedAt        DateTime     @updatedAt @map("updated_at")
+
+  tenant     Tenant      @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  complaints Complaint[]
+
+  @@unique([tenantId, key])
+  @@index([tenantId, status])
+  @@map("waste_categories")
+}
+
+model Vehicle {
+  id           String        @id @default(uuid())
+  tenantId     String        @map("tenant_id")
+  registration String
+  type         String
+  zone         String
+  status       VehicleStatus @default(ACTIVE)
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+
+  tenant      Tenant       @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  complaints  Complaint[]
+  assignments Assignment[]
+
+  @@unique([tenantId, registration])
+  @@index([tenantId, status])
+  @@map("vehicles")
+}
+
+model CollectionSchedule {
+  id            String       @id @default(uuid())
+  tenantId      String       @map("tenant_id")
+  wardArea      String       @map("ward_area")
+  windowIst     String       @map("window_ist")
+  frequency     String
+  vehicleReg    String       @map("vehicle_reg")
+  effectiveFrom DateTime     @default(now()) @map("effective_from")
+  status        RecordStatus @default(ACTIVE)
+  createdAt     DateTime     @default(now()) @map("created_at")
+  updatedAt     DateTime     @updatedAt @map("updated_at")
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@index([tenantId, status])
+  @@map("collection_schedules")
+}
+
+model Complaint {
+  id                   String          @id @default(uuid())
+  tenantId             String          @map("tenant_id")
+  reference            String
+  citizenId            String          @map("citizen_id")
+  wardId               String?         @map("ward_id")
+  areaId               String?         @map("area_id")
+  wardLabel            String          @map("ward_label")
+  areaLabel            String          @map("area_label")
+  zone                 String          @default("Zone A")
+  categoryId           String?         @map("category_id")
+  categoryKey          String          @map("category_key")
+  categoryLabel        String          @map("category_label")
+  wasteType            WasteType       @map("waste_type")
+  title                String
+  description          String
+  latitude             Float?
+  longitude            Float?
+  priority             PriorityLevel   @default(Medium)
+  status               ComplaintStatus @default(SUBMITTED)
+  assignedDriverId     String?         @map("assigned_driver_id")
+  assignedVehicleId    String?         @map("assigned_vehicle_id")
+  assignedVehicleReg   String?         @map("assigned_vehicle_reg")
+  driverCompletionNote String?         @map("driver_completion_note")
+  blockerNote          String?         @map("blocker_note")
+  returnReason         String?         @map("return_reason")
+  rejectionReason      String?         @map("rejection_reason")
+  internalNotes        String?         @map("internal_notes")
+  idempotencyKey       String?         @map("idempotency_key")
+  submittedAt          DateTime        @default(now()) @map("submitted_at")
+  reviewedAt           DateTime?       @map("reviewed_at")
+  assignedAt           DateTime?       @map("assigned_at")
+  startedAt            DateTime?       @map("started_at")
+  submittedVerifyAt    DateTime?       @map("submitted_verify_at")
+  resolvedAt           DateTime?       @map("resolved_at")
+  rejectedAt           DateTime?       @map("rejected_at")
+  deletedAt            DateTime?       @map("deleted_at")
+  createdAt            DateTime        @default(now()) @map("created_at")
+  updatedAt            DateTime        @updatedAt @map("updated_at")
+
+  tenant          Tenant                   @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  citizen         User                     @relation("CitizenComplaints", fields: [citizenId], references: [id], onDelete: Restrict)
+  ward            Ward?                    @relation(fields: [wardId], references: [id], onDelete: SetNull)
+  area            Area?                    @relation(fields: [areaId], references: [id], onDelete: SetNull)
+  category        WasteCategory?           @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  assignedDriver  User?                    @relation("DriverComplaints", fields: [assignedDriverId], references: [id], onDelete: SetNull)
+  assignedVehicle Vehicle?                 @relation(fields: [assignedVehicleId], references: [id], onDelete: SetNull)
+  statusHistory   ComplaintStatusHistory[]
+  assignments     Assignment[]
+  evidences       EvidenceAttachment[]
+  feedback        ComplaintFeedback?
+
+  @@unique([tenantId, reference])
+  @@unique([tenantId, citizenId, idempotencyKey])
+  @@index([tenantId, status, deletedAt])
+  @@index([tenantId, wardLabel, deletedAt])
+  @@index([tenantId, createdAt(sort: Desc)])
+  @@index([tenantId, assignedDriverId, status, deletedAt])
+  @@index([tenantId, citizenId, deletedAt, createdAt(sort: Desc)])
+  @@map("complaints")
+}
+
+model ComplaintStatusHistory {
+  id             String           @id @default(uuid())
+  tenantId       String           @map("tenant_id")
+  complaintId    String           @map("complaint_id")
+  previousStatus ComplaintStatus? @map("previous_status")
+  newStatus      ComplaintStatus  @map("new_status")
+  statusLabel    String           @map("status_label")
+  tone           String           @default("outline")
+  description    String
+  reason         String?
+  actorId        String?          @map("actor_id")
+  actorName      String           @map("actor_name")
+  actorRole      UserRole         @map("actor_role")
+  createdAt      DateTime         @default(now()) @map("created_at")
+
+  tenant    Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  complaint Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  actor     User?     @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, complaintId, createdAt(sort: Desc)])
+  @@map("complaint_status_history")
+}
+
+model Assignment {
+  id           String           @id @default(uuid())
+  tenantId     String           @map("tenant_id")
+  complaintId  String           @map("complaint_id")
+  driverId     String           @map("driver_id")
+  vehicleId    String           @map("vehicle_id")
+  assignedById String           @map("assigned_by_id")
+  status       AssignmentStatus @default(ACTIVE)
+  reason       String?
+  assignedAt   DateTime         @default(now()) @map("assigned_at")
+  endedAt      DateTime?        @map("ended_at")
+
+  tenant     Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  complaint  Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  driver     User      @relation("DriverAssignments", fields: [driverId], references: [id], onDelete: Restrict)
+  vehicle    Vehicle   @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
+  assignedBy User      @relation("SupervisorAssignments", fields: [assignedById], references: [id], onDelete: Restrict)
+
+  @@index([tenantId, driverId, status])
+  @@index([tenantId, complaintId, status])
+  @@map("assignments")
+}
+
+model EvidenceAttachment {
+  id           String       @id @default(uuid())
+  tenantId     String       @map("tenant_id")
+  complaintId  String?      @map("complaint_id")
+  uploadedById String       @map("uploaded_by_id")
+  kind         EvidenceKind @default(BEFORE)
+  storageKey   String       @map("storage_key")
+  originalName String       @map("original_name")
+  mimeType     String       @map("mime_type")
+  sizeBytes    Int          @map("size_bytes")
+  metaText     String?      @map("meta_text")
+  createdAt    DateTime     @default(now()) @map("created_at")
+
+  tenant     Tenant     @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  complaint  Complaint? @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  uploadedBy User       @relation(fields: [uploadedById], references: [id], onDelete: Restrict)
+
+  @@index([tenantId, complaintId, kind])
+  @@map("evidence_attachments")
+}
+
+model ComplaintFeedback {
+  id          String         @id @default(uuid())
+  tenantId    String         @map("tenant_id")
+  complaintId String         @unique @map("complaint_id")
+  citizenId   String         @map("citizen_id")
+  rating      FeedbackRating
+  comment     String
+  submittedAt DateTime       @default(now()) @map("submitted_at")
+
+  tenant    Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  complaint Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  citizen   User      @relation(fields: [citizenId], references: [id], onDelete: Restrict)
+
+  @@index([tenantId, citizenId])
+  @@map("complaint_feedback")
+}
+
+model VehicleRoute {
+  id               String   @id @default(uuid())
+  tenantId         String   @map("tenant_id")
+  routeCode        String   @map("route_code")
+  wardArea         String   @map("ward_area")
+  wardName         String   @map("ward_name")
+  windowIst        String   @map("window_ist")
+  frequency        String
+  vehicleReg       String   @map("vehicle_reg")
+  vehicleType      String   @map("vehicle_type")
+  driverName       String   @map("driver_name")
+  driverPhone      String   @map("driver_phone")
+  wasteType        String   @map("waste_type")
+  currentStopIndex Int      @default(0) @map("current_stop_index")
+  currentLat       Float    @map("current_lat")
+  currentLng       Float    @map("current_lng")
+  etaMinutesToNext Int      @default(5) @map("eta_minutes_to_next")
+  delayMinutes     Int      @default(0) @map("delay_minutes")
+  speedKmh         Int      @default(20) @map("speed_kmh")
+  liveGpsActive    Boolean  @default(false) @map("live_gps_active")
+  lastPingIst      String   @map("last_ping_ist")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  tenant      Tenant             @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  stops       VehicleRouteStop[]
+  pinnedStops PinnedRouteStop[]
+
+  @@unique([tenantId, routeCode])
+  @@map("vehicle_routes")
+}
+
+model VehicleRouteStop {
+  id              String   @id @default(uuid())
+  tenantId        String   @map("tenant_id")
+  routeId         String   @map("route_id")
+  stopOrder       Int      @map("stop_order")
+  stopName        String   @map("stop_name")
+  landmark        String
+  scheduledTimeIst String  @map("scheduled_time_ist")
+  etaTimeIst      String   @map("eta_time_ist")
+  coords          String
+  lat             Float
+  lng             Float
+  qrStopCode      String   @map("qr_stop_code")
+  visitedAtIst    String?  @map("visited_at_ist")
+  visitedByDriver String?  @map("visited_by_driver")
+
+  tenant Tenant       @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  route  VehicleRoute @relation(fields: [routeId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, qrStopCode])
+  @@index([tenantId, routeId, stopOrder])
+  @@map("vehicle_route_stops")
+}
+
+model PinnedRouteStop {
+  id        String   @id @default(uuid())
+  tenantId  String   @map("tenant_id")
+  userId    String   @map("user_id")
+  routeId   String   @map("route_id")
+  stopId    String   @map("stop_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  tenant Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user   User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  route  VehicleRoute @relation(fields: [routeId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, userId, routeId])
+  @@map("pinned_route_stops")
+}
+
+model EventPickupRequest {
+  id                 String            @id @default(uuid())
+  tenantId           String            @map("tenant_id")
+  reference          String
+  citizenId          String            @map("citizen_id")
+  citizenName        String            @map("citizen_name")
+  citizenPhone       String            @map("citizen_phone")
+  eventName          String            @map("event_name")
+  eventDate          String            @map("event_date")
+  timeWindow         String            @map("time_window")
+  guestScale         String            @map("guest_scale")
+  wasteType          WasteType         @map("waste_type")
+  ward               String
+  areaAddress        String            @map("area_address")
+  assignedVehicleReg String            @map("assigned_vehicle_reg")
+  assignedDriverId   String?           @map("assigned_driver_id")
+  assignedDriverName String?           @map("assigned_driver_name")
+  notes              String?
+  declineReason      String?           @map("decline_reason")
+  status             EventPickupStatus @default(REQUESTED)
+  createdAt          DateTime          @default(now()) @map("created_at")
+  updatedAt          DateTime          @updatedAt @map("updated_at")
+
+  tenant         Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  citizen        User   @relation("CitizenEvents", fields: [citizenId], references: [id], onDelete: Restrict)
+  assignedDriver User?  @relation("DriverEvents", fields: [assignedDriverId], references: [id], onDelete: SetNull)
+
+  @@unique([tenantId, reference])
+  @@index([tenantId, citizenId])
+  @@index([tenantId, assignedDriverId, status])
+  @@map("event_pickup_requests")
+}
+
+model Notification {
+  id              String               @id @default(uuid())
+  tenantId        String               @map("tenant_id")
+  recipientRole   UserRole             @map("recipient_role")
+  recipientUserId String?              @map("recipient_user_id")
+  title           String
+  message         String
+  severity        NotificationSeverity @default(info)
+  category        NotificationCategory
+  read            Boolean              @default(false)
+  actionRoute     String?              @map("action_route")
+  actionLabel     String?              @map("action_label")
+  relatedEntityId String?              @map("related_entity_id")
+  createdAt       DateTime             @default(now()) @map("created_at")
+
+  tenant        Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  recipientUser User?  @relation(fields: [recipientUserId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, recipientRole, read, createdAt(sort: Desc)])
+  @@index([tenantId, recipientUserId, read])
+  @@map("notifications")
+}
+
+model AuditLog {
+  id           String   @id @default(uuid())
+  tenantId     String   @map("tenant_id")
+  actorId      String?  @map("actor_id")
+  actorLabel   String   @map("actor_label")
+  action       String
+  targetEntity String   @map("target_entity")
+  summary      String
+  tone         String   @default("default")
+  reason       String?
+  requestId    String?  @map("request_id")
+  metadata     Json?
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  actor  User?  @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, action, createdAt(sort: Desc)])
+  @@index([tenantId, createdAt(sort: Desc)])
+  @@map("audit_logs")
+}

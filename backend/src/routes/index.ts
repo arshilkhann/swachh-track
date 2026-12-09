@@ -1,0 +1,32 @@
+import { Router } from 'express';
+import { adminRoutes } from './admin.routes';
+import { auditRoutes } from './audit.routes';
+import { authRoutes } from './auth.routes';
+import { complaintRoutes } from './complaint.routes';
+import { driverRoutes } from './driver.routes';
+import { eventRoutes } from './event.routes';
+import { evidenceRoutes } from './evidence.routes';
+import { healthRoutes } from './health.routes';
+import { masterDataRoutes } from './masterData.routes';
+import { notificationRoutes } from './notification.routes';
+import { operationsRoutes } from './operations.routes';
+import { reportRoutes } from './report.routes';
+import { routeRoutes } from './route.routes';
+import { userRoutes } from './user.routes';
+
+export const v1Router = Router();
+
+v1Router.use('/health', healthRoutes);
+v1Router.use('/auth', authRoutes);
+v1Router.use('/users', userRoutes);
+v1Router.use('/master', masterDataRoutes);
+v1Router.use('/admin', adminRoutes);
+v1Router.use('/evidence', evidenceRoutes);
+v1Router.use('/complaints', complaintRoutes);
+v1Router.use('/operations', operationsRoutes);
+v1Router.use('/driver', driverRoutes);
+v1Router.use('/routes', routeRoutes);
+v1Router.use('/events', eventRoutes);
+v1Router.use('/reports', reportRoutes);
+v1Router.use('/audit', auditRoutes);
+v1Router.use('/notifications', notificationRoutes);
