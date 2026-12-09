@@ -1,0 +1,379 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Complaints — Swachh Track</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="3e00938472369d5f===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'navy': '#0F2942',
+        'on-navy': '#FFFFFF',
+        'navy-container': '#19324B',
+        'on-navy-container': '#D1E4FF',
+        'success': '#047857',
+        'on-success': '#FFFFFF',
+        'success-container': '#D1FAE5',
+        'on-success-container': '#064E3B',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#0037B0',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1D4ED8',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#49607C',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D1E4FF',
+        'light-on-secondary-container': '#19324B',
+        'light-tertiary': '#004E47',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#00685F',
+        'light-on-tertiary-container': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#0B1C30',
+        'light-surface': '#F8FAFC',
+        'light-surface-dim': '#E2E8F0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#E2E8F0',
+        'light-surface-container-high': '#CBD5E1',
+        'light-surface-container-highest': '#94A3B8',
+        'light-on-surface': '#0B1C30',
+        'light-surface-variant': '#E0E1F4',
+        'light-on-surface-variant': '#434655',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#CBD5E1',
+        'light-inverse-surface': '#213145',
+        'light-inverse-on-surface': '#EAF1FF',
+        'light-inverse-primary': '#B7C4FF',
+        'dark-primary': '#B7C4FF',
+        'dark-on-primary': '#002682',
+        'dark-primary-container': '#1D4ED8',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#B0C9E8',
+        'dark-on-secondary': '#19324B',
+        'dark-secondary-container': '#314863',
+        'dark-on-secondary-container': '#E9F1FF',
+        'dark-tertiary': '#6BD8CB',
+        'dark-on-tertiary': '#003732',
+        'dark-tertiary-container': '#00685F',
+        'dark-on-tertiary-container': '#FFFFFF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#031427',
+        'dark-on-background': '#D3E4FE',
+        'dark-surface': '#031427',
+        'dark-surface-dim': '#031427',
+        'dark-surface-bright': '#2A3A4F',
+        'dark-surface-container-lowest': '#000F21',
+        'dark-surface-container-low': '#0B1C30',
+        'dark-surface-container': '#102034',
+        'dark-surface-container-high': '#1B2B3F',
+        'dark-surface-container-highest': '#26364A',
+        'dark-on-surface': '#D3E4FE',
+        'dark-surface-variant': '#434655',
+        'dark-on-surface-variant': '#C4C5D7',
+        'dark-outline': '#8E90A0',
+        'dark-outline-variant': '#434655',
+        'dark-inverse-surface': '#D3E4FE',
+        'dark-inverse-on-surface': '#213145',
+        'dark-inverse-primary': '#2151DA',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Libre Franklin"', 'sans-serif'],
+        'headline': ['"Libre Franklin"', 'sans-serif'],
+        'title': ['"Source Sans 3"', 'sans-serif'],
+        'body': ['"Source Sans 3"', 'sans-serif'],
+        'label': ['"Source Sans 3"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@600;700&amp;family=Noto+Sans+Devanagari:wght@400;600;700&amp;family=Source+Sans+3:wght@400;600&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-screen flex flex-col max-w-md mx-auto bg-light-background">
+    <!-- Citizen Top Bar -->
+    <header class="bg-navy text-on-navy px-4 py-3.5 flex items-center justify-between sticky top-0 z-20 gap-2">
+      <div class="flex items-center gap-2">
+        <span class="material-symbols-outlined text-headline-sm" aria-hidden="true">recycling</span>
+        <div>
+          <p data-design-text-token="title-md" class="font-headline text-title-md text-on-navy leading-none">Swachh Track</p>
+          <p data-i18n="portalSub" data-design-text-token="body-sm" class="text-body-sm text-on-navy-container">Citizen · Nashik</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <div class="relative">
+          <button type="button" onclick="toggleLangMenu(this)" aria-label="Change language" aria-expanded="false" class="p-2 rounded bg-navy-container border border-light-outline/30 text-on-navy hover:bg-navy-container/80 inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">translate</span>
+          </button>
+          <div id="lang-menu" class="hidden absolute right-0 mt-1.5 w-36 rounded bg-light-surface-container-lowest border border-light-outline-variant shadow-lg py-1 z-30" role="menu">
+            <button type="button" onclick="setMyLang(&#39;en&#39;, this)" class="lang-btn w-full text-left px-3 py-2 font-label text-label-md bg-light-secondary-container text-navy" role="menuitem">English</button>
+            <button type="button" onclick="setMyLang(&#39;hi&#39;, this)" class="lang-btn w-full text-left px-3 py-2 font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low" role="menuitem">हिंदी (Hindi)</button>
+            <button type="button" onclick="setMyLang(&#39;mr&#39;, this)" class="lang-btn w-full text-left px-3 py-2 font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low" role="menuitem">मराठी (Marathi)</button>
+          </div>
+        </div>
+        <a href="../auth-portal/AuthPortal.html" aria-label="Sign out" class="p-1.5 rounded hover:bg-navy-container text-on-navy">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+        </a>
+      </div>
+    </header>
+
+    <main class="flex-1 px-4 py-5 pb-24 flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <h1 data-i18n="heading" data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-navy">My complaints</h1>
+        <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant tabular-nums">6 records</span>
+      </div>
+
+      <!-- Search & Filter Bar -->
+      <section class="flex flex-col gap-2.5">
+        <div class="relative flex items-center">
+          <span class="material-symbols-outlined absolute left-3 text-light-outline text-title-md pointer-events-none" aria-hidden="true">search</span>
+          <input id="complaint-search" type="search" oninput="filterList(this.value)" placeholder="Search by reference (NMC-2026-...) or area" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest pl-10 pr-3 py-2.5 text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+        </div>
+
+        <div class="flex items-center gap-2 overflow-x-auto pb-1">
+          <button type="button" onclick="setStatusFilter(&#39;ALL&#39;)" class="px-3 py-1.5 rounded-full bg-navy text-on-navy font-label text-label-sm shrink-0">
+            <span data-design-text-token="label-sm">All (6)</span>
+          </button>
+          <button type="button" onclick="setStatusFilter(&#39;OPEN&#39;)" class="px-3 py-1.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-sm shrink-0">
+            <span data-design-text-token="label-sm">Open (3)</span>
+          </button>
+          <button type="button" onclick="setStatusFilter(&#39;RESOLVED&#39;)" class="px-3 py-1.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-sm shrink-0">
+            <span data-design-text-token="label-sm">Resolved (2)</span>
+          </button>
+          <button type="button" onclick="setStatusFilter(&#39;REJECTED&#39;)" class="px-3 py-1.5 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-sm shrink-0">
+            <span data-design-text-token="label-sm">Rejected (1)</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Poor Network Retry Banner (toggleable for state demo) -->
+      <div id="network-banner" class="hidden rounded bg-warning-container border border-warning/30 p-3 flex items-center justify-between gap-3" role="status">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-on-warning-container text-title-md" aria-hidden="true">wifi_off</span>
+          <p data-design-text-token="body-sm" class="text-body-sm text-on-warning-container">Connection unstable. Showing last synced records.</p>
+        </div>
+        <button type="button" onclick="document.getElementById(&#39;network-banner&#39;).classList.add(&#39;hidden&#39;)" class="px-2.5 py-1 rounded bg-light-surface-container-lowest text-navy font-label text-label-sm">
+          <span data-design-text-token="label-sm">Retry</span>
+        </button>
+      </div>
+
+      <!-- Complaint List -->
+      <section id="complaint-items" class="flex flex-col gap-3">
+        <a href="../complaint-detail/ComplaintDetail.html" data-status="OPEN" class="complaint-card rounded bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-2 hover:border-light-primary transition-colors duration-state-change">
+          <div class="flex items-center justify-between gap-2">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-outline tabular-nums">NMC-2026-04182</span>
+            <span role="status" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">
+              <span class="material-symbols-outlined text-body-sm" aria-hidden="true">schedule</span>
+              <span data-design-text-token="label-sm">SUBMITTED</span>
+            </span>
+          </div>
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Overflowing community bin</h2>
+          <p data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant">Ward 04 · Panchavati (Ramkund Gate) · 04 Dec 2026</p>
+        </a>
+
+        <a href="../complaint-detail/ComplaintDetail.html" data-status="OPEN" class="complaint-card rounded bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-2 hover:border-light-primary transition-colors duration-state-change">
+          <div class="flex items-center justify-between gap-2">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-outline tabular-nums">NMC-2026-04179</span>
+            <span role="status" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">
+              <span class="material-symbols-outlined text-body-sm" aria-hidden="true">local_shipping</span>
+              <span data-design-text-token="label-sm">IN_PROGRESS</span>
+            </span>
+          </div>
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Missed door-to-door pickup</h2>
+          <p data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant">Ward 07 · Satpur (College Road) · 03 Dec 2026</p>
+        </a>
+
+        <a href="../complaint-detail/ComplaintDetail.html" data-status="RESOLVED" class="complaint-card rounded bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-2 hover:border-light-primary transition-colors duration-state-change">
+          <div class="flex items-center justify-between gap-2">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-outline tabular-nums">NMC-2026-04140</span>
+            <span role="status" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+              <span class="material-symbols-outlined text-body-sm" aria-hidden="true">check_circle</span>
+              <span data-design-text-token="label-sm">RESOLVED</span>
+            </span>
+          </div>
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Dead animal removal</h2>
+          <p data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant">Ward 02 · Nashik Road (Bitco Point) · 01 Dec 2026</p>
+        </a>
+
+        <a href="../complaint-detail/ComplaintDetail.html" data-status="REJECTED" class="complaint-card rounded bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-2 hover:border-light-primary transition-colors duration-state-change">
+          <div class="flex items-center justify-between gap-2">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-outline tabular-nums">NMC-2026-04118</span>
+            <span role="status" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-sm">
+              <span class="material-symbols-outlined text-body-sm" aria-hidden="true">cancel</span>
+              <span data-design-text-token="label-sm">REJECTED</span>
+            </span>
+          </div>
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Construction debris</h2>
+          <p data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant">Ward 09 · Gangapur Road · Reason recorded</p>
+        </a>
+      </section>
+
+      <!-- Empty State (shown when search yields 0 results) -->
+      <section id="empty-state" class="hidden rounded bg-light-surface-container-lowest border border-light-outline-variant p-6 text-center flex flex-col items-center gap-3">
+        <span class="material-symbols-outlined text-display-lg-mobile text-light-outline" aria-hidden="true">search_off</span>
+        <div>
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-navy">No matching complaints</h2>
+          <p data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant">Try clearing your search query or switching status filters.</p>
+        </div>
+        <button type="button" onclick="resetFilters()" class="px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-md">
+          <span data-design-text-token="label-md">Reset filters</span>
+        </button>
+      </section>
+    </main>
+
+    <!-- Citizen Bottom Navigation -->
+    <nav aria-label="Citizen navigation" class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-light-surface-container-lowest border-t border-light-outline-variant grid grid-cols-4 z-20">
+      <a href="../citizen-dashboard/CitizenDashboard.html" class="py-2.5 flex flex-col items-center gap-0.5 text-light-on-surface-variant hover:text-navy">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">home</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Dashboard</span>
+      </a>
+      <a href="../submit-complaint/SubmitComplaint.html" class="py-2.5 flex flex-col items-center gap-0.5 text-light-on-surface-variant hover:text-navy">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">add_circle</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Report</span>
+      </a>
+      <a href="../my-complaints/MyComplaints.html" aria-current="page" class="py-2.5 flex flex-col items-center gap-0.5 text-light-primary">
+        <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">list_alt</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Complaints</span>
+      </a>
+      <a href="../auth-portal/AuthPortal.html" class="py-2.5 flex flex-col items-center gap-0.5 text-light-on-surface-variant hover:text-navy">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">person</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Profile</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    function filterList(q) {
+      var cards = document.querySelectorAll('.complaint-card');
+      var query = q.toLowerCase().trim();
+      var visible = 0;
+      cards.forEach(function(c) {
+        var match = !query || c.textContent.toLowerCase().indexOf(query) !== -1;
+        c.classList.toggle('hidden', !match);
+        if (match) visible++;
+      });
+      document.getElementById('empty-state').classList.toggle('hidden', visible > 0);
+    }
+    function setStatusFilter(status) {
+      var cards = document.querySelectorAll('.complaint-card');
+      var visible = 0;
+      cards.forEach(function(c) {
+        var match = status === 'ALL' || c.getAttribute('data-status') === status;
+        c.classList.toggle('hidden', !match);
+        if (match) visible++;
+      });
+      document.getElementById('empty-state').classList.toggle('hidden', visible > 0);
+    }
+    function resetFilters() {
+      document.getElementById('complaint-search').value = '';
+      setStatusFilter('ALL');
+    }
+    var MY_I18N = {
+      en: { portalSub: 'Citizen · Nashik', heading: 'My complaints' },
+      hi: { portalSub: 'नागरिक · नासिक', heading: 'मेरी शिकायतें' },
+      mr: { portalSub: 'नागरिक · नाशिक', heading: 'माझ्या तक्रारी' }
+    };
+    function toggleLangMenu(btn) {
+      var menu = document.getElementById('lang-menu');
+      var isHidden = menu.classList.toggle('hidden');
+      btn.setAttribute('aria-expanded', String(!isHidden));
+    }
+    document.addEventListener('click', function(e) {
+      var menu = document.getElementById('lang-menu');
+      if (menu && !menu.parentElement.contains(e.target)) {
+        menu.classList.add('hidden');
+        var trigger = menu.parentElement.querySelector('button[aria-expanded]');
+        if (trigger) trigger.setAttribute('aria-expanded', 'false');
+      }
+    });
+    function setMyLang(lang, btn) {
+      document.documentElement.lang = lang;
+      var dict = MY_I18N[lang] || MY_I18N.en;
+      document.querySelectorAll('[data-i18n]').forEach(function(el) {
+        var k = el.getAttribute('data-i18n');
+        if (dict[k]) el.textContent = dict[k];
+      });
+      document.querySelectorAll('.lang-btn').forEach(function(b) {
+        b.className = 'lang-btn w-full text-left px-3 py-2 font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low';
+      });
+      btn.className = 'lang-btn w-full text-left px-3 py-2 font-label text-label-md bg-light-secondary-container text-navy';
+      var menu = document.getElementById('lang-menu');
+      if (menu) {
+        menu.classList.add('hidden');
+        var trigger = menu.parentElement.querySelector('button[aria-expanded]');
+        if (trigger) trigger.setAttribute('aria-expanded', 'false');
+      }
+    }
+  </script>
+
+
+</body></html>

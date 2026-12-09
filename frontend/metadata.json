@@ -1,0 +1,6 @@
+{
+  "name": "Swachh Track — Nashik Municipal Corporation",
+  "description": "Official municipal solid waste operations and citizen complaint tracking portal for Nashik Municipal Corporation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

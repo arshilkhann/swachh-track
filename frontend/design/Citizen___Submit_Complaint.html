@@ -1,0 +1,360 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Submit Complaint — Swachh Track</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="3e00938472369d5f===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'navy': '#0F2942',
+        'on-navy': '#FFFFFF',
+        'navy-container': '#19324B',
+        'on-navy-container': '#D1E4FF',
+        'success': '#047857',
+        'on-success': '#FFFFFF',
+        'success-container': '#D1FAE5',
+        'on-success-container': '#064E3B',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#0037B0',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1D4ED8',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#49607C',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D1E4FF',
+        'light-on-secondary-container': '#19324B',
+        'light-tertiary': '#004E47',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#00685F',
+        'light-on-tertiary-container': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#0B1C30',
+        'light-surface': '#F8FAFC',
+        'light-surface-dim': '#E2E8F0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#E2E8F0',
+        'light-surface-container-high': '#CBD5E1',
+        'light-surface-container-highest': '#94A3B8',
+        'light-on-surface': '#0B1C30',
+        'light-surface-variant': '#E0E1F4',
+        'light-on-surface-variant': '#434655',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#CBD5E1',
+        'light-inverse-surface': '#213145',
+        'light-inverse-on-surface': '#EAF1FF',
+        'light-inverse-primary': '#B7C4FF',
+        'dark-primary': '#B7C4FF',
+        'dark-on-primary': '#002682',
+        'dark-primary-container': '#1D4ED8',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#B0C9E8',
+        'dark-on-secondary': '#19324B',
+        'dark-secondary-container': '#314863',
+        'dark-on-secondary-container': '#E9F1FF',
+        'dark-tertiary': '#6BD8CB',
+        'dark-on-tertiary': '#003732',
+        'dark-tertiary-container': '#00685F',
+        'dark-on-tertiary-container': '#FFFFFF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#031427',
+        'dark-on-background': '#D3E4FE',
+        'dark-surface': '#031427',
+        'dark-surface-dim': '#031427',
+        'dark-surface-bright': '#2A3A4F',
+        'dark-surface-container-lowest': '#000F21',
+        'dark-surface-container-low': '#0B1C30',
+        'dark-surface-container': '#102034',
+        'dark-surface-container-high': '#1B2B3F',
+        'dark-surface-container-highest': '#26364A',
+        'dark-on-surface': '#D3E4FE',
+        'dark-surface-variant': '#434655',
+        'dark-on-surface-variant': '#C4C5D7',
+        'dark-outline': '#8E90A0',
+        'dark-outline-variant': '#434655',
+        'dark-inverse-surface': '#D3E4FE',
+        'dark-inverse-on-surface': '#213145',
+        'dark-inverse-primary': '#2151DA',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Libre Franklin"', 'sans-serif'],
+        'headline': ['"Libre Franklin"', 'sans-serif'],
+        'title': ['"Source Sans 3"', 'sans-serif'],
+        'body': ['"Source Sans 3"', 'sans-serif'],
+        'label': ['"Source Sans 3"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@600;700&amp;family=Noto+Sans+Devanagari:wght@400;600;700&amp;family=Source+Sans+3:wght@400;600&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-screen flex flex-col max-w-md mx-auto bg-light-background">
+    <!-- Task Flow Header -->
+    <header class="bg-navy text-on-navy px-4 py-3.5 flex items-center justify-between gap-2 sticky top-0 z-20">
+      <div class="flex items-center gap-2.5">
+        <a href="../citizen-dashboard/CitizenDashboard.html" aria-label="Back to dashboard" class="p-1.5 -ml-1.5 rounded hover:bg-navy-container text-on-navy">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+        </a>
+        <div>
+          <h1 data-i18n="pageTitle" data-design-text-token="title-md" class="font-headline text-title-md text-on-navy leading-none">Report waste issue</h1>
+          <p data-design-text-token="body-sm" class="text-body-sm text-on-navy-container">Nashik Municipal Corp.</p>
+        </div>
+      </div>
+      <div class="relative">
+        <button type="button" onclick="toggleLangMenu(this)" aria-label="Change language" aria-expanded="false" class="p-2 rounded bg-navy-container border border-light-outline/30 text-on-navy hover:bg-navy-container/80 inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">translate</span>
+        </button>
+        <div id="lang-menu" class="hidden absolute right-0 mt-1.5 w-36 rounded bg-light-surface-container-lowest border border-light-outline-variant shadow-lg py-1 z-30" role="menu">
+          <button type="button" onclick="setSubmitLang(&#39;en&#39;, this)" class="lang-btn w-full text-left px-3 py-2 font-label text-label-md bg-light-secondary-container text-navy" role="menuitem">English</button>
+          <button type="button" onclick="setSubmitLang(&#39;hi&#39;, this)" class="lang-btn w-full text-left px-3 py-2 font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low" role="menuitem">हिंदी (Hindi)</button>
+          <button type="button" onclick="setSubmitLang(&#39;mr&#39;, this)" class="lang-btn w-full text-left px-3 py-2 font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low" role="menuitem">मराठी (Marathi)</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 px-4 py-5 flex flex-col gap-5">
+      <!-- Confirmation Success State (toggled on submit) -->
+      <section id="submit-success" class="hidden rounded bg-success-container border border-success/30 p-4 flex flex-col gap-3" role="status">
+        <div class="flex items-start gap-2.5">
+          <span class="material-symbols-outlined text-on-success-container text-headline-sm shrink-0" aria-hidden="true">check_circle</span>
+          <div>
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-success-container">Complaint submitted</h2>
+            <p data-design-text-token="body-sm" class="text-body-sm text-on-success-container">Your issue has been recorded and queued for ward supervisor review.</p>
+          </div>
+        </div>
+        <div class="rounded bg-light-surface-container-lowest p-3 flex items-center justify-between border border-success/20">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Reference</span>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-navy tabular-nums">NMC-2026-04183</span>
+        </div>
+        <a href="../complaint-detail/ComplaintDetail.html" class="w-full inline-flex items-center justify-center px-4 py-2.5 rounded bg-success text-on-success font-label text-label-lg">
+          <span data-design-text-token="label-lg">Track complaint status</span>
+        </a>
+      </section>
+
+      <!-- Complaint Form -->
+      <form id="complaint-form" onsubmit="submitReport(event)" class="rounded bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-4 shadow-sm" novalidate>
+        <!-- Visual Icon Category Picker (Low-literacy friendly) -->
+        <fieldset class="flex flex-col gap-2">
+          <legend data-i18n="catLegend" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface mb-1">1. Tap the waste problem *</legend>
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="cursor-pointer">
+              <input type="radio" name="category" value="overflow" checked class="sr-only peer">
+              <span class="flex flex-col items-center text-center gap-1.5 p-3 rounded border border-light-outline-variant bg-light-surface-container-low peer-checked:border-light-primary peer-checked:bg-light-secondary-container peer-checked:text-navy">
+                <span class="material-symbols-outlined text-headline-md text-light-primary" aria-hidden="true">delete_sweep</span>
+                <span data-i18n="catOverflow" class="font-label text-label-sm">Overflowing Bin</span>
+              </span>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="category" value="missed" class="sr-only peer">
+              <span class="flex flex-col items-center text-center gap-1.5 p-3 rounded border border-light-outline-variant bg-light-surface-container-low peer-checked:border-light-primary peer-checked:bg-light-secondary-container peer-checked:text-navy">
+                <span class="material-symbols-outlined text-headline-md text-warning" aria-hidden="true">local_shipping</span>
+                <span data-i18n="catMissed" class="font-label text-label-sm">Missed Pickup</span>
+              </span>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="category" value="dumping" class="sr-only peer">
+              <span class="flex flex-col items-center text-center gap-1.5 p-3 rounded border border-light-outline-variant bg-light-surface-container-low peer-checked:border-light-primary peer-checked:bg-light-secondary-container peer-checked:text-navy">
+                <span class="material-symbols-outlined text-headline-md text-light-error" aria-hidden="true">report_problem</span>
+                <span data-i18n="catDumping" class="font-label text-label-sm">Open Dumping</span>
+              </span>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="category" value="drain" class="sr-only peer">
+              <span class="flex flex-col items-center text-center gap-1.5 p-3 rounded border border-light-outline-variant bg-light-surface-container-low peer-checked:border-light-primary peer-checked:bg-light-secondary-container peer-checked:text-navy">
+                <span class="material-symbols-outlined text-headline-md text-light-secondary" aria-hidden="true">water_damage</span>
+                <span data-i18n="catDrain" class="font-label text-label-sm">Blocked Drain</span>
+              </span>
+            </label>
+          </div>
+        </fieldset>
+
+        <label class="flex flex-col gap-1.5">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Description *</span>
+          <textarea rows="3" required placeholder="Describe the waste issue, approximate volume, and nearby landmark..." class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2.5 text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">Community dry waste bin near Ramkund Gate is overflowing onto the pedestrian walkway.</textarea>
+        </label>
+
+        <!-- Location Section (Ward/Area + Paired Lat/Lng Fallback) -->
+        <fieldset class="rounded bg-light-surface-container-low border border-light-outline-variant p-3.5 flex flex-col gap-3">
+          <legend data-design-text-token="label-md" class="font-label text-label-md text-navy px-1">Location details</legend>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="flex flex-col gap-1">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface">Ward *</span>
+              <select class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-2.5 py-2 text-body-md text-light-on-surface">
+                <option>Ward 04 — Panchavati</option>
+                <option>Ward 07 — Satpur</option>
+                <option>Ward 12 — Cidco</option>
+                <option>Ward 02 — Nashik Road</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-1">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface">Area / Locality *</span>
+              <input type="text" value="Ramkund Gate" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-2.5 py-2 text-body-md text-light-on-surface">
+            </label>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="flex flex-col gap-1">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface">Latitude (optional pair)</span>
+              <input type="text" value="19.9975" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-2.5 py-2 font-mono text-mono-sm text-light-on-surface tabular-nums">
+            </label>
+            <label class="flex flex-col gap-1">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface">Longitude (optional pair)</span>
+              <input type="text" value="73.7898" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-2.5 py-2 font-mono text-mono-sm text-light-on-surface tabular-nums">
+            </label>
+          </div>
+          <p data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant">Provide both coordinates together or leave both blank if using manual ward/area entry.</p>
+        </fieldset>
+
+        <!-- Geotagged Photo Upload with GPS EXIF Verification -->
+        <div class="flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <span data-i18n="photoLabel" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Geotagged site photo (GPS required)</span>
+            <button type="button" onclick="document.getElementById(&#39;exif-error&#39;).classList.toggle(&#39;hidden&#39;)" class="text-label-sm text-light-primary hover:underline">Test no-GPS error</button>
+          </div>
+
+          <div id="exif-error" class="hidden rounded bg-light-error-container border border-light-error/30 p-2.5 flex items-start gap-2" role="alert">
+            <span class="material-symbols-outlined text-light-on-error-container text-title-md shrink-0" aria-hidden="true">location_off</span>
+            <p class="text-body-sm text-light-on-error-container">Photo rejected: GPS location metadata (EXIF) is missing. Enable camera location and retake the photo.</p>
+          </div>
+
+          <div class="rounded border border-success/40 bg-light-surface-container-low p-3 flex items-center gap-3">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAuedzdpgmLN08fYzOv2VlmS7i8uqo5JNZS8ehpxwcq1zKQLOXQXxDOZoKw4ajHJW1hHtop3Ax7beBHcwHKahbXJweJfkYCiwR6fSCmKwLzBat-KNuUy4rfAPVapr1ZqZsnTJxkl0KrFisOohkkIiJ7gxIu539UMUq0svEbCCkwfAPxyP1qYKLqe9azz3r9vyBaejYys7tlqg_TnB6PEaSEXnrmiFQ5d-WggfkLWp97yRW3qy-4WAD58CVTSQU_ZuM" alt="Geotagged preview of overflowing municipal bin" class="w-16 h-12 rounded-sm object-cover border border-light-outline-variant shrink-0" data-stitch-original-src="ca8de7256a9d582b===../../images/complaint_overflow_bin.jpg">
+            <div class="flex-1 min-w-0">
+              <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface truncate">ramkund_bin_04dec.jpg</p>
+              <p class="text-body-sm text-success flex items-center gap-1">
+                <span class="material-symbols-outlined text-body-sm" aria-hidden="true">my_location</span>
+                <span class="font-mono text-mono-sm tabular-nums">19.9975° N, 73.7898° E · GPS Verified</span>
+              </p>
+              <p class="text-body-sm text-light-on-surface-variant tabular-nums">Captured 04 Dec 2026, 09:14 IST · 1.4 MB</p>
+            </div>
+            <button type="button" aria-label="Remove photo" class="p-1.5 rounded text-light-outline hover:text-light-error">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 min-h-[44px] rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change">
+          <span data-design-text-token="label-lg">Submit complaint</span>
+        </button>
+      </form>
+    </main>
+  </div>
+
+  <script>
+    function submitReport(e) {
+      e.preventDefault();
+      document.getElementById('submit-success').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    var SUBMIT_I18N = {
+      en: { pageTitle: 'Report waste issue', catLegend: '1. Tap the waste problem *', catOverflow: 'Overflowing Bin', catMissed: 'Missed Pickup', catDumping: 'Open Dumping', catDrain: 'Blocked Drain', photoLabel: 'Geotagged site photo (GPS required)' },
+      hi: { pageTitle: 'कचरा शिकायत दर्ज करें', catLegend: '1. कचरे की समस्या चुनें *', catOverflow: 'कूड़ेदान भरा है', catMissed: 'गाड़ी नहीं आई', catDumping: 'खुले में कचरा', catDrain: 'नाली बंद है', photoLabel: 'जीपीएस (GPS) के साथ फोटो अनिवार्य' },
+      mr: { pageTitle: 'कचरा तक्रार नोंदवा', catLegend: '1. कचऱ्याची समस्या निवडा *', catOverflow: 'कचरा पेटी भरली', catMissed: 'गाडी आली नाही', catDumping: 'उघड्यावर कचरा', catDrain: 'नाली तुंबली', photoLabel: 'जीपीएस (GPS) सह फोटो आवश्यक' }
+    };
+    function toggleLangMenu(btn) {
+      var menu = document.getElementById('lang-menu');
+      var isHidden = menu.classList.toggle('hidden');
+      btn.setAttribute('aria-expanded', String(!isHidden));
+    }
+    document.addEventListener('click', function(e) {
+      var menu = document.getElementById('lang-menu');
+      if (menu && !menu.parentElement.contains(e.target)) {
+        menu.classList.add('hidden');
+        var trigger = menu.parentElement.querySelector('button[aria-expanded]');
+        if (trigger) trigger.setAttribute('aria-expanded', 'false');
+      }
+    });
+    function setSubmitLang(lang, btn) {
+      document.documentElement.lang = lang;
+      var dict = SUBMIT_I18N[lang] || SUBMIT_I18N.en;
+      document.querySelectorAll('[data-i18n]').forEach(function(el) {
+        var k = el.getAttribute('data-i18n');
+        if (dict[k]) el.textContent = dict[k];
+      });
+      document.querySelectorAll('.lang-btn').forEach(function(b) {
+        b.className = 'lang-btn w-full text-left px-3 py-2 font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low';
+      });
+      btn.className = 'lang-btn w-full text-left px-3 py-2 font-label text-label-md bg-light-secondary-container text-navy';
+      var menu = document.getElementById('lang-menu');
+      if (menu) {
+        menu.classList.add('hidden');
+        var trigger = menu.parentElement.querySelector('button[aria-expanded]');
+        if (trigger) trigger.setAttribute('aria-expanded', 'false');
+      }
+    }
+  </script>
+
+
+</body></html>

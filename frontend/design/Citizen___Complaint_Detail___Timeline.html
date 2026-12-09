@@ -1,0 +1,327 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Complaint Detail — Swachh Track</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="3e00938472369d5f===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'navy': '#0F2942',
+        'on-navy': '#FFFFFF',
+        'navy-container': '#19324B',
+        'on-navy-container': '#D1E4FF',
+        'success': '#047857',
+        'on-success': '#FFFFFF',
+        'success-container': '#D1FAE5',
+        'on-success-container': '#064E3B',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#0037B0',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1D4ED8',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#49607C',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D1E4FF',
+        'light-on-secondary-container': '#19324B',
+        'light-tertiary': '#004E47',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#00685F',
+        'light-on-tertiary-container': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#0B1C30',
+        'light-surface': '#F8FAFC',
+        'light-surface-dim': '#E2E8F0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#E2E8F0',
+        'light-surface-container-high': '#CBD5E1',
+        'light-surface-container-highest': '#94A3B8',
+        'light-on-surface': '#0B1C30',
+        'light-surface-variant': '#E0E1F4',
+        'light-on-surface-variant': '#434655',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#CBD5E1',
+        'light-inverse-surface': '#213145',
+        'light-inverse-on-surface': '#EAF1FF',
+        'light-inverse-primary': '#B7C4FF',
+        'dark-primary': '#B7C4FF',
+        'dark-on-primary': '#002682',
+        'dark-primary-container': '#1D4ED8',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#B0C9E8',
+        'dark-on-secondary': '#19324B',
+        'dark-secondary-container': '#314863',
+        'dark-on-secondary-container': '#E9F1FF',
+        'dark-tertiary': '#6BD8CB',
+        'dark-on-tertiary': '#003732',
+        'dark-tertiary-container': '#00685F',
+        'dark-on-tertiary-container': '#FFFFFF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#031427',
+        'dark-on-background': '#D3E4FE',
+        'dark-surface': '#031427',
+        'dark-surface-dim': '#031427',
+        'dark-surface-bright': '#2A3A4F',
+        'dark-surface-container-lowest': '#000F21',
+        'dark-surface-container-low': '#0B1C30',
+        'dark-surface-container': '#102034',
+        'dark-surface-container-high': '#1B2B3F',
+        'dark-surface-container-highest': '#26364A',
+        'dark-on-surface': '#D3E4FE',
+        'dark-surface-variant': '#434655',
+        'dark-on-surface-variant': '#C4C5D7',
+        'dark-outline': '#8E90A0',
+        'dark-outline-variant': '#434655',
+        'dark-inverse-surface': '#D3E4FE',
+        'dark-inverse-on-surface': '#213145',
+        'dark-inverse-primary': '#2151DA',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Libre Franklin"', 'sans-serif'],
+        'headline': ['"Libre Franklin"', 'sans-serif'],
+        'title': ['"Source Sans 3"', 'sans-serif'],
+        'body': ['"Source Sans 3"', 'sans-serif'],
+        'label': ['"Source Sans 3"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@600;700&amp;family=Noto+Sans+Devanagari:wght@400;600;700&amp;family=Source+Sans+3:wght@400;600&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-screen flex flex-col max-w-md mx-auto bg-light-background">
+    <!-- Contextual Detail Header -->
+    <header class="bg-navy text-on-navy px-4 py-3.5 flex items-center justify-between sticky top-0 z-20 gap-2">
+      <div class="flex items-center gap-2.5">
+        <a href="../my-complaints/MyComplaints.html" aria-label="Back to my complaints" class="p-1.5 -ml-1.5 rounded hover:bg-navy-container text-on-navy">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+        </a>
+        <div>
+          <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-navy-container tabular-nums">NMC-2026-04140</p>
+          <h1 data-i18n="pageTitle" data-design-text-token="title-md" class="font-headline text-title-md text-on-navy leading-tight">Complaint detail</h1>
+        </div>
+      </div>
+      <div class="relative">
+        <button type="button" onclick="toggleLangMenu(this)" aria-label="Change language" aria-expanded="false" class="p-2 rounded bg-navy-container border border-light-outline/30 text-on-navy hover:bg-navy-container/80 inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">translate</span>
+        </button>
+        <div id="lang-menu" class="hidden absolute right-0 mt-1.5 w-36 rounded bg-light-surface-container-lowest border border-light-outline-variant shadow-lg py-1 z-30" role="menu">
+          <button type="button" onclick="setDetailLang(&#39;en&#39;, this)" class="lang-btn w-full text-left px-3 py-2 font-label text-label-md bg-light-secondary-container text-navy" role="menuitem">English</button>
+          <button type="button" onclick="setDetailLang(&#39;hi&#39;, this)" class="lang-btn w-full text-left px-3 py-2 font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low" role="menuitem">हिंदी (Hindi)</button>
+          <button type="button" onclick="setDetailLang(&#39;mr&#39;, this)" class="lang-btn w-full text-left px-3 py-2 font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low" role="menuitem">मराठी (Marathi)</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 px-4 py-5 pb-10 flex flex-col gap-5">
+      <!-- Submitted Summary Card -->
+      <section class="rounded bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-3 shadow-sm">
+        <div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">Ward 02 · Nashik Road (Bitco Point)</span>
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-navy">Dead animal removal &amp; site sanitization</h2>
+        </div>
+        <p data-design-text-token="body-md" class="text-body-md text-light-on-surface-variant">
+          Reported near Bitco Point bus bay. Requesting urgent municipal sanitation team dispatch.
+        </p>
+        <div class="grid grid-cols-2 gap-3 pt-2 border-t border-light-outline-variant text-body-sm">
+          <div>
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-outline">Submitted</p>
+            <p data-design-text-token="body-sm" class="text-body-sm text-light-on-surface tabular-nums">01 Dec 2026, 08:40 IST</p>
+          </div>
+          <div>
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-outline">Coordinates</p>
+            <p data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface tabular-nums">19.9583, 73.8351</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Photos: Citizen Report vs Verified Resolution -->
+      <section class="rounded bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-3 shadow-sm">
+        <h2 data-design-text-token="title-md" class="font-title text-title-md text-navy">Evidence &amp; verification photos</h2>
+        <div class="grid grid-cols-2 gap-3">
+          <figure class="flex flex-col gap-1.5">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAuedzdpgmLN08fYzOv2VlmS7i8uqo5JNZS8ehpxwcq1zKQLOXQXxDOZoKw4ajHJW1hHtop3Ax7beBHcwHKahbXJweJfkYCiwR6fSCmKwLzBat-KNuUy4rfAPVapr1ZqZsnTJxkl0KrFisOohkkIiJ7gxIu539UMUq0svEbCCkwfAPxyP1qYKLqe9azz3r9vyBaejYys7tlqg_TnB6PEaSEXnrmiFQ5d-WggfkLWp97yRW3qy-4WAD58CVTSQU_ZuM" alt="Citizen submitted site photo" class="w-full h-28 object-cover rounded-sm border border-light-outline-variant" data-stitch-original-src="ca8de7256a9d582b===../../images/complaint_overflow_bin.jpg">
+            <figcaption data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Citizen report</figcaption>
+          </figure>
+          <figure class="flex flex-col gap-1.5">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDcg7aufTDuETxItA_RD2Ivy5UCSw61LM6yODFTHwLFIsEj72Y4aXkOqTxWi1rRmtW8uPm6kDZIJCh_d5tt2UmgIYrxXLOnlTQcDE8cmexPLyVep18Zf86Wb9DTcbc9rsseVLHPnNP_EQjFGmL0c_V2SUATK5tSe-3KxwneCfy9KOryeCO_1stOu3ny6ElGLnkQJu2SIqULY81dxSZiqY2PJ5JWlWklXBijxa0lBpgMrsF0tH92T3Ro2sHeso9VtA" alt="Driver completion evidence photo" class="w-full h-28 object-cover rounded-sm border border-success/40" data-stitch-original-src="0e44a704cb39fcd4===../../images/evidence_cleared_site.jpg">
+            <figcaption data-design-text-token="label-sm" class="font-label text-label-sm text-success">Verified completion</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- Append-Only Status Timeline -->
+      <section class="rounded bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-4 shadow-sm">
+        <h2 data-design-text-token="title-md" class="font-title text-title-md text-navy">Status history</h2>
+        <ol class="flex flex-col gap-4 border-l-2 border-light-outline-variant pl-4 ml-2">
+          <li class="relative">
+            <span class="absolute -left-[23px] top-1 w-3 h-3 rounded-full bg-success ring-4 ring-light-surface-container-lowest"></span>
+            <p data-design-text-token="label-md" class="font-label text-label-md text-success">RESOLVED</p>
+            <p data-design-text-token="body-sm" class="text-body-sm text-light-on-surface">Supervisor R. Kulkarni verified completion evidence.</p>
+            <p data-design-text-token="body-sm" class="text-body-sm text-light-outline tabular-nums">01 Dec 2026, 13:20 IST</p>
+          </li>
+          <li class="relative">
+            <span class="absolute -left-[23px] top-1 w-3 h-3 rounded-full bg-light-primary ring-4 ring-light-surface-container-lowest"></span>
+            <p data-design-text-token="label-md" class="font-label text-label-md text-navy">PENDING_VERIFICATION</p>
+            <p data-design-text-token="body-sm" class="text-body-sm text-light-on-surface">Driver S. Pawar uploaded completion photo.</p>
+            <p data-design-text-token="body-sm" class="text-body-sm text-light-outline tabular-nums">01 Dec 2026, 12:45 IST</p>
+          </li>
+          <li class="relative">
+            <span class="absolute -left-[23px] top-1 w-3 h-3 rounded-full bg-light-secondary ring-4 ring-light-surface-container-lowest"></span>
+            <p data-design-text-token="label-md" class="font-label text-label-md text-navy">ASSIGNED · IN_PROGRESS</p>
+            <p data-design-text-token="body-sm" class="text-body-sm text-light-on-surface">Assigned to Driver S. Pawar (Vehicle MH-15-GV-4821).</p>
+            <p data-design-text-token="body-sm" class="text-body-sm text-light-outline tabular-nums">01 Dec 2026, 09:50 IST</p>
+          </li>
+          <li class="relative">
+            <span class="absolute -left-[23px] top-1 w-3 h-3 rounded-full bg-light-outline ring-4 ring-light-surface-container-lowest"></span>
+            <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">SUBMITTED · UNDER_REVIEW</p>
+            <p data-design-text-token="body-sm" class="text-body-sm text-light-on-surface">Complaint logged with reference NMC-2026-04140.</p>
+            <p data-design-text-token="body-sm" class="text-body-sm text-light-outline tabular-nums">01 Dec 2026, 08:40 IST</p>
+          </li>
+        </ol>
+      </section>
+
+      <!-- Citizen Feedback Section (Eligible after RESOLVED) -->
+      <section class="rounded bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-3 shadow-sm">
+        <h2 data-design-text-token="title-md" class="font-title text-title-md text-navy">Submit resolution feedback</h2>
+        <p data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant">Your feedback helps Nashik Municipal Corporation evaluate resolution quality.</p>
+
+        <div id="feedback-done" class="hidden rounded bg-success-container p-3 text-on-success-container text-body-sm" role="status">
+          Thank you. Your feedback has been recorded for complaint NMC-2026-04140.
+        </div>
+
+        <form id="feedback-form" onsubmit="event.preventDefault(); document.getElementById(&#39;feedback-done&#39;).classList.remove(&#39;hidden&#39;); this.classList.add(&#39;hidden&#39;);" class="flex flex-col gap-3">
+          <div class="grid grid-cols-3 gap-2">
+            <label class="cursor-pointer">
+              <input type="radio" name="rating" value="satisfied" checked class="sr-only peer">
+              <span class="block text-center py-2 px-2 rounded border border-light-outline-variant peer-checked:border-light-primary peer-checked:bg-light-secondary-container peer-checked:text-navy font-label text-label-md">Satisfied</span>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="rating" value="neutral" class="sr-only peer">
+              <span class="block text-center py-2 px-2 rounded border border-light-outline-variant peer-checked:border-light-primary peer-checked:bg-light-secondary-container peer-checked:text-navy font-label text-label-md">Acceptable</span>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="rating" value="unsatisfied" class="sr-only peer">
+              <span class="block text-center py-2 px-2 rounded border border-light-outline-variant peer-checked:border-light-primary peer-checked:bg-light-secondary-container peer-checked:text-navy font-label text-label-md">Issue remains</span>
+            </label>
+          </div>
+          <textarea rows="2" placeholder="Optional comment about the cleanup..." class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 text-body-md text-light-on-surface focus:border-light-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"></textarea>
+          <button type="submit" class="w-full py-2.5 px-4 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container">
+            <span data-design-text-token="label-lg">Submit feedback</span>
+          </button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    var DETAIL_I18N = {
+      en: { pageTitle: 'Complaint detail' },
+      hi: { pageTitle: 'शिकायत विवरण' },
+      mr: { pageTitle: 'तक्रार तपशील' }
+    };
+    function toggleLangMenu(btn) {
+      var menu = document.getElementById('lang-menu');
+      var isHidden = menu.classList.toggle('hidden');
+      btn.setAttribute('aria-expanded', String(!isHidden));
+    }
+    document.addEventListener('click', function(e) {
+      var menu = document.getElementById('lang-menu');
+      if (menu && !menu.parentElement.contains(e.target)) {
+        menu.classList.add('hidden');
+        var trigger = menu.parentElement.querySelector('button[aria-expanded]');
+        if (trigger) trigger.setAttribute('aria-expanded', 'false');
+      }
+    });
+    function setDetailLang(lang, btn) {
+      document.documentElement.lang = lang;
+      var dict = DETAIL_I18N[lang] || DETAIL_I18N.en;
+      document.querySelectorAll('[data-i18n]').forEach(function(el) {
+        var k = el.getAttribute('data-i18n');
+        if (dict[k]) el.textContent = dict[k];
+      });
+      document.querySelectorAll('.lang-btn').forEach(function(b) {
+        b.className = 'lang-btn w-full text-left px-3 py-2 font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low';
+      });
+      btn.className = 'lang-btn w-full text-left px-3 py-2 font-label text-label-md bg-light-secondary-container text-navy';
+      var menu = document.getElementById('lang-menu');
+      if (menu) {
+        menu.classList.add('hidden');
+        var trigger = menu.parentElement.querySelector('button[aria-expanded]');
+        if (trigger) trigger.setAttribute('aria-expanded', 'false');
+      }
+    }
+  </script>
+
+
+</body></html>

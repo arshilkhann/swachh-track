@@ -1,0 +1,364 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Audit Log — Swachh Track</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="3e00938472369d5f===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'navy': '#0F2942',
+        'on-navy': '#FFFFFF',
+        'navy-container': '#19324B',
+        'on-navy-container': '#D1E4FF',
+        'success': '#047857',
+        'on-success': '#FFFFFF',
+        'success-container': '#D1FAE5',
+        'on-success-container': '#064E3B',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#0037B0',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1D4ED8',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#49607C',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D1E4FF',
+        'light-on-secondary-container': '#19324B',
+        'light-tertiary': '#004E47',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#00685F',
+        'light-on-tertiary-container': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#0B1C30',
+        'light-surface': '#F8FAFC',
+        'light-surface-dim': '#E2E8F0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#E2E8F0',
+        'light-surface-container-high': '#CBD5E1',
+        'light-surface-container-highest': '#94A3B8',
+        'light-on-surface': '#0B1C30',
+        'light-surface-variant': '#E0E1F4',
+        'light-on-surface-variant': '#434655',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#CBD5E1',
+        'light-inverse-surface': '#213145',
+        'light-inverse-on-surface': '#EAF1FF',
+        'light-inverse-primary': '#B7C4FF',
+        'dark-primary': '#B7C4FF',
+        'dark-on-primary': '#002682',
+        'dark-primary-container': '#1D4ED8',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#B0C9E8',
+        'dark-on-secondary': '#19324B',
+        'dark-secondary-container': '#314863',
+        'dark-on-secondary-container': '#E9F1FF',
+        'dark-tertiary': '#6BD8CB',
+        'dark-on-tertiary': '#003732',
+        'dark-tertiary-container': '#00685F',
+        'dark-on-tertiary-container': '#FFFFFF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#031427',
+        'dark-on-background': '#D3E4FE',
+        'dark-surface': '#031427',
+        'dark-surface-dim': '#031427',
+        'dark-surface-bright': '#2A3A4F',
+        'dark-surface-container-lowest': '#000F21',
+        'dark-surface-container-low': '#0B1C30',
+        'dark-surface-container': '#102034',
+        'dark-surface-container-high': '#1B2B3F',
+        'dark-surface-container-highest': '#26364A',
+        'dark-on-surface': '#D3E4FE',
+        'dark-surface-variant': '#434655',
+        'dark-on-surface-variant': '#C4C5D7',
+        'dark-outline': '#8E90A0',
+        'dark-outline-variant': '#434655',
+        'dark-inverse-surface': '#D3E4FE',
+        'dark-inverse-on-surface': '#213145',
+        'dark-inverse-primary': '#2151DA',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Libre Franklin"', 'sans-serif'],
+        'headline': ['"Libre Franklin"', 'sans-serif'],
+        'title': ['"Source Sans 3"', 'sans-serif'],
+        'body': ['"Source Sans 3"', 'sans-serif'],
+        'label': ['"Source Sans 3"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@600;700&amp;family=Noto+Sans+Devanagari:wght@400;600;700&amp;family=Source+Sans+3:wght@400;600&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-screen flex">
+    <!-- Persistent Admin Sidebar -->
+    <aside class="hidden lg:flex w-64 bg-navy text-on-navy min-h-screen shrink-0 flex-col justify-between border-r border-navy-container">
+      <div>
+        <div class="p-5 border-b border-navy-container flex items-center gap-3">
+          <div class="w-9 h-9 rounded bg-light-primary-container flex items-center justify-center text-light-on-primary-container">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">admin_panel_settings</span>
+          </div>
+          <div>
+            <p data-design-text-token="title-md" class="font-headline text-title-md text-on-navy leading-none">Swachh Track</p>
+            <p data-i18n="portal_adm" data-design-text-token="body-sm" class="text-body-sm text-on-navy-container">Municipal Admin</p>
+          </div>
+        </div>
+        <nav aria-label="Admin navigation" class="p-3 flex flex-col gap-1">
+          <a href="../admin-master-data/AdminMasterData.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-navy-container hover:bg-navy-container/60 hover:text-on-navy font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">database</span>
+            <span data-i18n="nav_master" data-design-text-token="label-lg">Master Data</span>
+          </a>
+          <a href="../admin-reports/AdminReports.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-navy-container hover:bg-navy-container/60 hover:text-on-navy font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">analytics</span>
+            <span data-i18n="nav_rep" data-design-text-token="label-lg">Reports &amp; Analytics</span>
+          </a>
+          <a href="../admin-audit-log/AdminAuditLog.html" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-navy-container text-on-navy font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">policy</span>
+            <span data-i18n="nav_audit" data-design-text-token="label-lg">Audit Log</span>
+          </a>
+        </nav>
+      </div>
+      <div class="p-4 border-t border-navy-container flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <p data-design-text-token="label-md" class="font-label text-label-md text-on-navy truncate">Sunita Jadhav</p>
+          <p data-i18n="role_adm" data-design-text-token="body-sm" class="text-body-sm text-on-navy-container truncate">Municipal Admin · NMC</p>
+        </div>
+        <a href="../auth-portal/AuthPortal.html" aria-label="Sign out" class="p-1.5 rounded hover:bg-navy-container text-on-navy-container hover:text-on-navy">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="bg-light-surface-container-lowest border-b border-light-outline-variant px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 data-i18n="aud_title" data-design-text-token="headline-md" class="font-headline text-headline-md text-navy">Security &amp; Operational Audit Log</h1>
+          <p data-i18n="aud_sub" data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant">Append-only record of privileged changes, rejections, reassignments, and evidence access.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="relative">
+            <button type="button" onclick="toggleLangMenu(this)" aria-label="Change language" aria-expanded="false" class="p-2 rounded bg-light-surface-container border border-light-outline-variant text-navy hover:bg-light-surface-container-high inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">translate</span>
+            </button>
+            <div id="lang-menu" class="hidden absolute right-0 mt-1.5 w-36 rounded bg-light-surface-container-lowest border border-light-outline-variant shadow-lg py-1 z-30" role="menu">
+              <button type="button" onclick="setStaffLang(&#39;en&#39;, this)" class="lang-btn w-full text-left px-3 py-2 font-label text-label-md bg-light-secondary-container text-navy" role="menuitem">English</button>
+              <button type="button" onclick="setStaffLang(&#39;hi&#39;, this)" class="lang-btn w-full text-left px-3 py-2 font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low" role="menuitem">हिंदी (Hindi)</button>
+              <button type="button" onclick="setStaffLang(&#39;mr&#39;, this)" class="lang-btn w-full text-left px-3 py-2 font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low" role="menuitem">मराठी (Marathi)</button>
+            </div>
+          </div>
+          <button type="button" onclick="document.getElementById(&#39;perm-denied-demo&#39;).classList.toggle(&#39;hidden&#39;)" class="px-3.5 py-2 rounded border border-light-outline-variant text-navy font-label text-label-md hover:bg-light-surface-container-low">
+            <span data-i18n="btn_403" data-design-text-token="label-md">Preview 403 state</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="p-6 flex flex-col gap-5">
+        <!-- Permission Denied State Demo -->
+        <div id="perm-denied-demo" class="hidden rounded bg-light-error-container border border-light-error/30 p-4 flex items-start gap-3" role="alert">
+          <span class="material-symbols-outlined text-light-on-error-container text-title-lg shrink-0" aria-hidden="true">lock</span>
+          <div>
+            <p data-i18n="err_403_title" class="font-label text-label-lg text-light-on-error-container">Permission denied (403)</p>
+            <p data-i18n="err_403_sub" class="text-body-sm text-light-on-error-container">Your current role does not have authorization to modify or delete audit records. Audit logs are append-only.</p>
+          </div>
+        </div>
+
+        <!-- Audit Table -->
+        <div class="rounded border border-light-outline-variant bg-light-surface-container-lowest overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+              <tr>
+                <th data-i18n="th_ts" scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant">Timestamp (IST)</th>
+                <th data-i18n="th_actor" scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant">Actor</th>
+                <th data-i18n="th_act" scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant">Action</th>
+                <th data-i18n="th_target" scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant">Target Entity</th>
+                <th data-i18n="th_sum" scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant">Change / Reason Summary</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-light-outline-variant">
+              <tr>
+                <td class="px-4 py-3 font-mono text-mono-sm text-light-on-surface-variant tabular-nums">04 Dec 2026, 10:12:04</td>
+                <td class="px-4 py-3 text-body-md font-semibold text-navy">Sunita Jadhav (ADMIN)</td>
+                <td class="px-4 py-3"><span class="px-2 py-0.5 rounded bg-light-secondary-container text-light-on-secondary-container font-mono text-mono-sm">USER_DEACTIVATED</span></td>
+                <td class="px-4 py-3 font-mono text-mono-sm text-navy">DRV-109</td>
+                <td class="px-4 py-3 text-body-md text-light-on-surface-variant">Driver Vikram More set to INACTIVE (medical leave).</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3 font-mono text-mono-sm text-light-on-surface-variant tabular-nums">04 Dec 2026, 09:42:18</td>
+                <td class="px-4 py-3 text-body-md font-semibold text-navy">Rajesh Kulkarni (SUPERVISOR)</td>
+                <td class="px-4 py-3"><span class="px-2 py-0.5 rounded bg-light-secondary-container text-light-on-secondary-container font-mono text-mono-sm">TASK_ASSIGNED</span></td>
+                <td class="px-4 py-3 font-mono text-mono-sm text-navy">NMC-2026-04182</td>
+                <td class="px-4 py-3 text-body-md text-light-on-surface-variant">Assigned to Santosh Pawar (MH-15-GV-4821).</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3 font-mono text-mono-sm text-light-on-surface-variant tabular-nums">03 Dec 2026, 16:05:51</td>
+                <td class="px-4 py-3 text-body-md font-semibold text-navy">Rajesh Kulkarni (SUPERVISOR)</td>
+                <td class="px-4 py-3"><span class="px-2 py-0.5 rounded bg-light-error-container text-light-on-error-container font-mono text-mono-sm">COMPLAINT_REJECTED</span></td>
+                <td class="px-4 py-3 font-mono text-mono-sm text-navy">NMC-2026-04118</td>
+                <td class="px-4 py-3 text-body-md text-light-on-surface-variant">Reason: Private construction site debris outside municipal scope.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    var staffTranslations = {
+      en: {
+        portal_adm: "Municipal Admin",
+        nav_master: "Master Data",
+        nav_rep: "Reports & Analytics",
+        nav_audit: "Audit Log",
+        role_adm: "Municipal Admin · NMC",
+        aud_title: "Security & Operational Audit Log",
+        aud_sub: "Append-only record of privileged changes, rejections, reassignments, and evidence access.",
+        btn_403: "Preview 403 state",
+        err_403_title: "Permission denied (403)",
+        err_403_sub: "Your current role does not have authorization to modify or delete audit records. Audit logs are append-only.",
+        th_ts: "Timestamp (IST)",
+        th_actor: "Actor",
+        th_act: "Action",
+        th_target: "Target Entity",
+        th_sum: "Change / Reason Summary"
+      },
+      hi: {
+        portal_adm: "नगर पालिका एडमिन",
+        nav_master: "मास्टर डेटा",
+        nav_rep: "रिपोर्ट और विश्लेषण",
+        nav_audit: "ऑडिट लॉग",
+        role_adm: "नगर पालिका एडमिन · NMC",
+        aud_title: "सुरक्षा और संचालन ऑडिट लॉग",
+        aud_sub: "अस्वीकृतियों, पुनः आवंटन और सिस्टम परिवर्तनों का अपरिवर्तनीय रिकॉर्ड।",
+        btn_403: "403 स्थिति देखें",
+        err_403_title: "अनुमति अस्वीकृत (403)",
+        err_403_sub: "आपकी वर्तमान भूमिका को ऑडिट रिकॉर्ड बदलने या हटाने का अधिकार नहीं है।",
+        th_ts: "समय (IST)",
+        th_actor: "कर्ता",
+        th_act: "कार्रवाई",
+        th_target: "लक्ष्य इकाई",
+        th_sum: "परिवर्तन / कारण सारांश"
+      },
+      mr: {
+        portal_adm: "महानगरपालिका प्रशासक",
+        nav_master: "मास्टर डेटा",
+        nav_rep: "अहवाल आणि विश्लेषण",
+        nav_audit: "ऑडिट लॉग",
+        role_adm: "प्रशासक · नाशिक मनपा",
+        aud_title: "सुरक्षा आणि कामकाज ऑडिट लॉग",
+        aud_sub: "बदल, नकारलेले अर्ज आणि पुराव्यांच्या प्रवेशाची अपरिवर्तनीय नोंद.",
+        btn_403: "403 स्थिती पहा",
+        err_403_title: "परवानगी नाकारली (403)",
+        err_403_sub: "तुमच्या सध्याच्या भूमिकेला ऑडिट नोंदी बदलण्याचा किंवा हटवण्याचा अधिकार नाही.",
+        th_ts: "वेळ (IST)",
+        th_actor: "कर्ता",
+        th_act: "कृती",
+        th_target: "संबंधित नोंद",
+        th_sum: "बदल / कारणाचा सारांश"
+      }
+    };
+    function toggleLangMenu(btn) {
+      var menu = document.getElementById('lang-menu');
+      var isHidden = menu.classList.toggle('hidden');
+      btn.setAttribute('aria-expanded', String(!isHidden));
+    }
+    document.addEventListener('click', function(e) {
+      var menu = document.getElementById('lang-menu');
+      if (menu && !menu.parentElement.contains(e.target)) {
+        menu.classList.add('hidden');
+        var trigger = menu.parentElement.querySelector('button[aria-expanded]');
+        if (trigger) trigger.setAttribute('aria-expanded', 'false');
+      }
+    });
+    function setStaffLang(lang, btn) {
+      document.documentElement.lang = lang;
+      var dict = staffTranslations[lang] || staffTranslations.en;
+      document.querySelectorAll('[data-i18n]').forEach(function(el) {
+        var key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+      document.querySelectorAll('.lang-btn').forEach(function(b) {
+        b.className = 'lang-btn w-full text-left px-3 py-2 font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low';
+      });
+      btn.className = 'lang-btn w-full text-left px-3 py-2 font-label text-label-md bg-light-secondary-container text-navy';
+      var menu = document.getElementById('lang-menu');
+      if (menu) {
+        menu.classList.add('hidden');
+        var trigger = menu.parentElement.querySelector('button[aria-expanded]');
+        if (trigger) trigger.setAttribute('aria-expanded', 'false');
+      }
+    }
+  </script>
+
+
+</body></html>

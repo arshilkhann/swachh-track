@@ -1,0 +1,418 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Supervisor Review &amp; Assignment — Swachh Track</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="3e00938472369d5f===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'navy': '#0F2942',
+        'on-navy': '#FFFFFF',
+        'navy-container': '#19324B',
+        'on-navy-container': '#D1E4FF',
+        'success': '#047857',
+        'on-success': '#FFFFFF',
+        'success-container': '#D1FAE5',
+        'on-success-container': '#064E3B',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#0037B0',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1D4ED8',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#49607C',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D1E4FF',
+        'light-on-secondary-container': '#19324B',
+        'light-tertiary': '#004E47',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#00685F',
+        'light-on-tertiary-container': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#0B1C30',
+        'light-surface': '#F8FAFC',
+        'light-surface-dim': '#E2E8F0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#E2E8F0',
+        'light-surface-container-high': '#CBD5E1',
+        'light-surface-container-highest': '#94A3B8',
+        'light-on-surface': '#0B1C30',
+        'light-surface-variant': '#E0E1F4',
+        'light-on-surface-variant': '#434655',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#CBD5E1',
+        'light-inverse-surface': '#213145',
+        'light-inverse-on-surface': '#EAF1FF',
+        'light-inverse-primary': '#B7C4FF',
+        'dark-primary': '#B7C4FF',
+        'dark-on-primary': '#002682',
+        'dark-primary-container': '#1D4ED8',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#B0C9E8',
+        'dark-on-secondary': '#19324B',
+        'dark-secondary-container': '#314863',
+        'dark-on-secondary-container': '#E9F1FF',
+        'dark-tertiary': '#6BD8CB',
+        'dark-on-tertiary': '#003732',
+        'dark-tertiary-container': '#00685F',
+        'dark-on-tertiary-container': '#FFFFFF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#031427',
+        'dark-on-background': '#D3E4FE',
+        'dark-surface': '#031427',
+        'dark-surface-dim': '#031427',
+        'dark-surface-bright': '#2A3A4F',
+        'dark-surface-container-lowest': '#000F21',
+        'dark-surface-container-low': '#0B1C30',
+        'dark-surface-container': '#102034',
+        'dark-surface-container-high': '#1B2B3F',
+        'dark-surface-container-highest': '#26364A',
+        'dark-on-surface': '#D3E4FE',
+        'dark-surface-variant': '#434655',
+        'dark-on-surface-variant': '#C4C5D7',
+        'dark-outline': '#8E90A0',
+        'dark-outline-variant': '#434655',
+        'dark-inverse-surface': '#D3E4FE',
+        'dark-inverse-on-surface': '#213145',
+        'dark-inverse-primary': '#2151DA',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Libre Franklin"', 'sans-serif'],
+        'headline': ['"Libre Franklin"', 'sans-serif'],
+        'title': ['"Source Sans 3"', 'sans-serif'],
+        'body': ['"Source Sans 3"', 'sans-serif'],
+        'label': ['"Source Sans 3"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@600;700&amp;family=Noto+Sans+Devanagari:wght@400;600;700&amp;family=Source+Sans+3:wght@400;600&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-screen flex">
+    <!-- Persistent Supervisor Sidebar -->
+    <aside class="hidden lg:flex w-64 bg-navy text-on-navy min-h-screen shrink-0 flex-col justify-between border-r border-navy-container">
+      <div>
+        <div class="p-5 border-b border-navy-container flex items-center gap-3">
+          <div class="w-9 h-9 rounded bg-light-primary-container flex items-center justify-center text-light-on-primary-container">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">recycling</span>
+          </div>
+          <div>
+            <p data-design-text-token="title-md" class="font-headline text-title-md text-on-navy leading-none">Swachh Track</p>
+            <p data-i18n="portal_sup" data-design-text-token="body-sm" class="text-body-sm text-on-navy-container">Supervisor Portal</p>
+          </div>
+        </div>
+        <nav aria-label="Supervisor navigation" class="p-3 flex flex-col gap-1">
+          <a href="../supervisor-dashboard/SupervisorDashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-navy-container hover:bg-navy-container/60 hover:text-on-navy font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+            <span data-i18n="nav_ops" data-design-text-token="label-lg">Operations Dashboard</span>
+          </a>
+          <a href="../supervisor-complaint-queue/SupervisorComplaintQueue.html" class="flex items-center justify-between gap-2 px-3 py-2.5 rounded text-on-navy-container hover:bg-navy-container/60 hover:text-on-navy font-label text-label-lg">
+            <span class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">inbox</span>
+              <span data-i18n="nav_queue" data-design-text-token="label-lg">Complaint Queue</span>
+            </span>
+            <span class="px-2 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container text-label-sm tabular-nums">18</span>
+          </a>
+          <a href="../supervisor-complaint-review/SupervisorComplaintReview.html" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-navy-container text-on-navy font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">assignment_ind</span>
+            <span data-i18n="nav_review" data-design-text-token="label-lg">Review &amp; Assign</span>
+          </a>
+          <a href="../supervisor-verification-queue/SupervisorVerificationQueue.html" class="flex items-center justify-between gap-2 px-3 py-2.5 rounded text-on-navy-container hover:bg-navy-container/60 hover:text-on-navy font-label text-label-lg">
+            <span class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">fact_check</span>
+              <span data-i18n="nav_verify" data-design-text-token="label-lg">Verification</span>
+            </span>
+            <span class="px-2 py-0.5 rounded-full bg-warning text-on-warning text-label-sm tabular-nums">7</span>
+          </a>
+          <a href="../admin-reports/AdminReports.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-navy-container hover:bg-navy-container/60 hover:text-on-navy font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">bar_chart</span>
+            <span data-i18n="nav_reports" data-design-text-token="label-lg">Reports</span>
+          </a>
+        </nav>
+      </div>
+      <div class="p-4 border-t border-navy-container flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <p data-design-text-token="label-md" class="font-label text-label-md text-on-navy truncate">Rajesh Kulkarni</p>
+          <p data-i18n="role_sup" data-design-text-token="body-sm" class="text-body-sm text-on-navy-container truncate">Supervisor · Zone A</p>
+        </div>
+        <a href="../auth-portal/AuthPortal.html" aria-label="Sign out" class="p-1.5 rounded hover:bg-navy-container text-on-navy-container hover:text-on-navy">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="bg-light-surface-container-lowest border-b border-light-outline-variant px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <a href="../supervisor-complaint-queue/SupervisorComplaintQueue.html" class="p-1.5 rounded border border-light-outline-variant text-navy hover:bg-light-surface-container-low" aria-label="Back to queue">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+          </a>
+          <div>
+            <div class="flex items-center gap-2.5">
+              <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-navy tabular-nums">NMC-2026-04182</h1>
+              <span id="review-status" class="px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">UNDER_REVIEW</span>
+            </div>
+            <p data-i18n="rev_sub" data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant">Submitted by Priya Deshmukh · 04 Dec 2026, 09:15 IST</p>
+          </div>
+        </div>
+        <div class="relative">
+          <button type="button" onclick="toggleLangMenu(this)" aria-label="Change language" aria-expanded="false" class="p-2 rounded bg-light-surface-container border border-light-outline-variant text-navy hover:bg-light-surface-container-high inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">translate</span>
+          </button>
+          <div id="lang-menu" class="hidden absolute right-0 mt-1.5 w-36 rounded bg-light-surface-container-lowest border border-light-outline-variant shadow-lg py-1 z-30" role="menu">
+            <button type="button" onclick="setStaffLang(&#39;en&#39;, this)" class="lang-btn w-full text-left px-3 py-2 font-label text-label-md bg-light-secondary-container text-navy" role="menuitem">English</button>
+            <button type="button" onclick="setStaffLang(&#39;hi&#39;, this)" class="lang-btn w-full text-left px-3 py-2 font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low" role="menuitem">हिंदी (Hindi)</button>
+            <button type="button" onclick="setStaffLang(&#39;mr&#39;, this)" class="lang-btn w-full text-left px-3 py-2 font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low" role="menuitem">मराठी (Marathi)</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left: Complaint Evidence & Details -->
+        <section class="lg:col-span-7 rounded bg-light-surface-container-lowest border border-light-outline-variant p-5 flex flex-col gap-4">
+          <h2 data-i18n="sec_report" data-design-text-token="title-lg" class="font-title text-title-lg text-navy">Citizen report &amp; location</h2>
+          <div class="grid grid-cols-2 gap-4 text-body-md">
+            <div>
+              <p data-i18n="lbl_cat" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Waste Category</p>
+              <p class="font-semibold text-navy">Overflowing Community Bin</p>
+            </div>
+            <div>
+              <p data-i18n="lbl_ward" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Ward / Area</p>
+              <p class="font-semibold text-navy">Ward 04 · Panchavati (Ramkund Gate)</p>
+            </div>
+          </div>
+          <p data-design-text-token="body-md" class="text-body-md text-light-on-surface-variant">
+            Community dry waste bin near Ramkund Gate has been overflowing since morning; bags spilling onto pedestrian footpath.
+          </p>
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAuedzdpgmLN08fYzOv2VlmS7i8uqo5JNZS8ehpxwcq1zKQLOXQXxDOZoKw4ajHJW1hHtop3Ax7beBHcwHKahbXJweJfkYCiwR6fSCmKwLzBat-KNuUy4rfAPVapr1ZqZsnTJxkl0KrFisOohkkIiJ7gxIu539UMUq0svEbCCkwfAPxyP1qYKLqe9azz3r9vyBaejYys7tlqg_TnB6PEaSEXnrmiFQ5d-WggfkLWp97yRW3qy-4WAD58CVTSQU_ZuM" alt="Citizen uploaded photo of overflowing municipal bin" class="w-full h-64 object-cover rounded border border-light-outline-variant" data-stitch-original-src="ca8de7256a9d582b===../../images/complaint_overflow_bin.jpg">
+        </section>
+
+        <!-- Right: Assignment Panel & Rejection Control -->
+        <section class="lg:col-span-5 flex flex-col gap-5">
+          <!-- Assignment Panel -->
+          <div class="rounded bg-light-surface-container-lowest border border-light-outline-variant p-5 flex flex-col gap-4 shadow-sm">
+            <h2 data-i18n="sec_assign" data-design-text-token="title-lg" class="font-title text-title-lg text-navy">Assign driver &amp; vehicle</h2>
+
+            <div id="assign-success" class="hidden rounded bg-success-container p-3 text-on-success-container text-body-sm" role="status">
+              Assigned to Santosh Pawar (MH-15-GV-4821). Status updated to ASSIGNED.
+            </div>
+
+            <label class="flex flex-col gap-1.5">
+              <span data-i18n="lbl_prio" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Priority level</span>
+              <select class="w-full rounded border border-light-outline-variant px-3 py-2 text-body-md">
+                <option>Medium (Standard response)</option>
+                <option>High (Public health / main road)</option>
+                <option>Low</option>
+              </select>
+            </label>
+
+            <label class="flex flex-col gap-1.5">
+              <span data-i18n="lbl_driver" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Eligible driver (Active in Zone A)</span>
+              <select class="w-full rounded border border-light-outline-variant px-3 py-2 text-body-md">
+                <option>Santosh Pawar (DRV-104) — Available (1 active task)</option>
+                <option>Mahesh Shinde (DRV-112) — Available (0 active tasks)</option>
+                <option disabled>Vikram More (DRV-109) — Inactive / On Leave</option>
+              </select>
+            </label>
+
+            <label class="flex flex-col gap-1.5">
+              <span data-i18n="lbl_vehicle" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Assigned vehicle</span>
+              <select class="w-full rounded border border-light-outline-variant px-3 py-2 text-body-md">
+                <option>MH-15-GV-4821 — Tipper Truck (Active)</option>
+                <option>MH-15-GV-5104 — Compactor (Active)</option>
+                <option disabled>MH-15-GV-3910 — Maintenance</option>
+              </select>
+            </label>
+
+            <button type="button" onclick="document.getElementById(&#39;assign-success&#39;).classList.remove(&#39;hidden&#39;); document.getElementById(&#39;review-status&#39;).textContent=&#39;ASSIGNED&#39;;" class="w-full py-2.5 px-4 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container">
+              <span data-i18n="btn_confirm" data-design-text-token="label-lg">Confirm assignment</span>
+            </button>
+          </div>
+
+          <!-- Controlled Rejection Panel -->
+          <div class="rounded bg-light-surface-container-lowest border border-light-outline-variant p-5 flex flex-col gap-3">
+            <h2 data-i18n="sec_reject" data-design-text-token="title-md" class="font-title text-title-md text-light-error">Reject complaint (terminal)</h2>
+            <p data-i18n="sec_reject_sub" data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant">Rejection requires a mandatory citizen-visible reason and is recorded in the audit log.</p>
+            <input type="text" placeholder="Mandatory rejection reason (e.g., Duplicate of NMC-2026-04180)" class="w-full rounded border border-light-outline-variant px-3 py-2 text-body-md">
+            <button type="button" class="w-full py-2 px-4 rounded border border-light-error text-light-error font-label text-label-md hover:bg-light-error-container/30">
+              <span data-i18n="btn_reject" data-design-text-token="label-md">Reject with reason</span>
+            </button>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    var staffTranslations = {
+      en: {
+        portal_sup: "Supervisor Portal",
+        nav_ops: "Operations Dashboard",
+        nav_queue: "Complaint Queue",
+        nav_review: "Review & Assign",
+        nav_verify: "Verification",
+        nav_reports: "Reports",
+        role_sup: "Supervisor · Zone A",
+        rev_sub: "Submitted by Priya Deshmukh · 04 Dec 2026, 09:15 IST",
+        sec_report: "Citizen report & location",
+        lbl_cat: "Waste Category",
+        lbl_ward: "Ward / Area",
+        sec_assign: "Assign driver & vehicle",
+        lbl_prio: "Priority level",
+        lbl_driver: "Eligible driver (Active in Zone A)",
+        lbl_vehicle: "Assigned vehicle",
+        btn_confirm: "Confirm assignment",
+        sec_reject: "Reject complaint (terminal)",
+        sec_reject_sub: "Rejection requires a mandatory citizen-visible reason and is recorded in the audit log.",
+        btn_reject: "Reject with reason"
+      },
+      hi: {
+        portal_sup: "सुपरवाइज़र पोर्टल",
+        nav_ops: "संचालन डैशबोर्ड",
+        nav_queue: "शिकायत कतार",
+        nav_review: "समीक्षा और आवंटन",
+        nav_verify: "सत्यापन",
+        nav_reports: "रिपोर्ट",
+        role_sup: "सुपरवाइज़र · ज़ोन A",
+        rev_sub: "प्रिया देशमुख द्वारा दर्ज · 04 दिसंबर 2026, 09:15 IST",
+        sec_report: "नागरिक रिपोर्ट और स्थान",
+        lbl_cat: "कचरा श्रेणी",
+        lbl_ward: "वार्ड / क्षेत्र",
+        sec_assign: "ड्राइवर और वाहन आवंटित करें",
+        lbl_prio: "प्राथमिकता स्तर",
+        lbl_driver: "पात्र ड्राइवर (ज़ोन A में सक्रिय)",
+        lbl_vehicle: "आवंटित वाहन",
+        btn_confirm: "आवंटन की पुष्टि करें",
+        sec_reject: "शिकायत अस्वीकार करें (अंतिम)",
+        sec_reject_sub: "अस्वीकृति के लिए नागरिक को दिखने वाला कारण अनिवार्य है और ऑडिट लॉग में दर्ज होता है।",
+        btn_reject: "कारण सहित अस्वीकार करें"
+      },
+      mr: {
+        portal_sup: "पर्यवेक्षक पोर्टल",
+        nav_ops: "कामकाज डॅशबोर्ड",
+        nav_queue: "तक्रार रांग",
+        nav_review: "तपासणी आणि नेमणूक",
+        nav_verify: "पडताळणी",
+        nav_reports: "अहवाल",
+        role_sup: "पर्यवेक्षक · झोन A",
+        rev_sub: "प्रिया देशमुख यांनी नोंदवली · 04 डिसेंबर 2026, 09:15 IST",
+        sec_report: "नागरिक तक्रार आणि ठिकाण",
+        lbl_cat: "कचरा प्रकार",
+        lbl_ward: "प्रभाग / परिसर",
+        sec_assign: "ड्रायव्हर आणि वाहन नेमा",
+        lbl_prio: "प्राधान्य पातळी",
+        lbl_driver: "पात्र ड्रायव्हर (झोन A मध्ये सक्रिय)",
+        lbl_vehicle: "नेमलेले वाहन",
+        btn_confirm: "नेमणूक निश्चित करा",
+        sec_reject: "तक्रार नाकारा (अंतिम)",
+        sec_reject_sub: "तक्रार नाकारण्यासाठी नागरिकाला दिसणारे कारण अनिवार्य आहे आणि ते ऑडिट लॉगमध्ये नोंदवले जाते.",
+        btn_reject: "कारणासह नाकारा"
+      }
+    };
+    function toggleLangMenu(btn) {
+      var menu = document.getElementById('lang-menu');
+      var isHidden = menu.classList.toggle('hidden');
+      btn.setAttribute('aria-expanded', String(!isHidden));
+    }
+    document.addEventListener('click', function(e) {
+      var menu = document.getElementById('lang-menu');
+      if (menu && !menu.parentElement.contains(e.target)) {
+        menu.classList.add('hidden');
+        var trigger = menu.parentElement.querySelector('button[aria-expanded]');
+        if (trigger) trigger.setAttribute('aria-expanded', 'false');
+      }
+    });
+    function setStaffLang(lang, btn) {
+      document.documentElement.lang = lang;
+      var dict = staffTranslations[lang] || staffTranslations.en;
+      document.querySelectorAll('[data-i18n]').forEach(function(el) {
+        var key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+      document.querySelectorAll('.lang-btn').forEach(function(b) {
+        b.className = 'lang-btn w-full text-left px-3 py-2 font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low';
+      });
+      btn.className = 'lang-btn w-full text-left px-3 py-2 font-label text-label-md bg-light-secondary-container text-navy';
+      var menu = document.getElementById('lang-menu');
+      if (menu) {
+        menu.classList.add('hidden');
+        var trigger = menu.parentElement.querySelector('button[aria-expanded]');
+        if (trigger) trigger.setAttribute('aria-expanded', 'false');
+      }
+    }
+  </script>
+
+
+</body></html>

@@ -1,0 +1,480 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Master Data — Swachh Track</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="3e00938472369d5f===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'navy': '#0F2942',
+        'on-navy': '#FFFFFF',
+        'navy-container': '#19324B',
+        'on-navy-container': '#D1E4FF',
+        'success': '#047857',
+        'on-success': '#FFFFFF',
+        'success-container': '#D1FAE5',
+        'on-success-container': '#064E3B',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#0037B0',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1D4ED8',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#49607C',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D1E4FF',
+        'light-on-secondary-container': '#19324B',
+        'light-tertiary': '#004E47',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#00685F',
+        'light-on-tertiary-container': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#0B1C30',
+        'light-surface': '#F8FAFC',
+        'light-surface-dim': '#E2E8F0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#E2E8F0',
+        'light-surface-container-high': '#CBD5E1',
+        'light-surface-container-highest': '#94A3B8',
+        'light-on-surface': '#0B1C30',
+        'light-surface-variant': '#E0E1F4',
+        'light-on-surface-variant': '#434655',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#CBD5E1',
+        'light-inverse-surface': '#213145',
+        'light-inverse-on-surface': '#EAF1FF',
+        'light-inverse-primary': '#B7C4FF',
+        'dark-primary': '#B7C4FF',
+        'dark-on-primary': '#002682',
+        'dark-primary-container': '#1D4ED8',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#B0C9E8',
+        'dark-on-secondary': '#19324B',
+        'dark-secondary-container': '#314863',
+        'dark-on-secondary-container': '#E9F1FF',
+        'dark-tertiary': '#6BD8CB',
+        'dark-on-tertiary': '#003732',
+        'dark-tertiary-container': '#00685F',
+        'dark-on-tertiary-container': '#FFFFFF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#031427',
+        'dark-on-background': '#D3E4FE',
+        'dark-surface': '#031427',
+        'dark-surface-dim': '#031427',
+        'dark-surface-bright': '#2A3A4F',
+        'dark-surface-container-lowest': '#000F21',
+        'dark-surface-container-low': '#0B1C30',
+        'dark-surface-container': '#102034',
+        'dark-surface-container-high': '#1B2B3F',
+        'dark-surface-container-highest': '#26364A',
+        'dark-on-surface': '#D3E4FE',
+        'dark-surface-variant': '#434655',
+        'dark-on-surface-variant': '#C4C5D7',
+        'dark-outline': '#8E90A0',
+        'dark-outline-variant': '#434655',
+        'dark-inverse-surface': '#D3E4FE',
+        'dark-inverse-on-surface': '#213145',
+        'dark-inverse-primary': '#2151DA',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Libre Franklin"', 'sans-serif'],
+        'headline': ['"Libre Franklin"', 'sans-serif'],
+        'title': ['"Source Sans 3"', 'sans-serif'],
+        'body': ['"Source Sans 3"', 'sans-serif'],
+        'label': ['"Source Sans 3"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@600;700&amp;family=Noto+Sans+Devanagari:wght@400;600;700&amp;family=Source+Sans+3:wght@400;600&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-screen flex">
+    <!-- Persistent Admin Sidebar -->
+    <aside class="hidden lg:flex w-64 bg-navy text-on-navy min-h-screen shrink-0 flex-col justify-between border-r border-navy-container">
+      <div>
+        <div class="p-5 border-b border-navy-container flex items-center gap-3">
+          <div class="w-9 h-9 rounded bg-light-primary-container flex items-center justify-center text-light-on-primary-container">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">admin_panel_settings</span>
+          </div>
+          <div>
+            <p data-design-text-token="title-md" class="font-headline text-title-md text-on-navy leading-none">Swachh Track</p>
+            <p data-i18n="portal_adm" data-design-text-token="body-sm" class="text-body-sm text-on-navy-container">Municipal Admin</p>
+          </div>
+        </div>
+        <nav aria-label="Admin navigation" class="p-3 flex flex-col gap-1">
+          <a href="../admin-master-data/AdminMasterData.html" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-navy-container text-on-navy font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">database</span>
+            <span data-i18n="nav_master" data-design-text-token="label-lg">Master Data</span>
+          </a>
+          <a href="../admin-reports/AdminReports.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-navy-container hover:bg-navy-container/60 hover:text-on-navy font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">analytics</span>
+            <span data-i18n="nav_rep" data-design-text-token="label-lg">Reports &amp; Analytics</span>
+          </a>
+          <a href="../admin-audit-log/AdminAuditLog.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-navy-container hover:bg-navy-container/60 hover:text-on-navy font-label text-label-lg">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">policy</span>
+            <span data-i18n="nav_audit" data-design-text-token="label-lg">Audit Log</span>
+          </a>
+        </nav>
+      </div>
+      <div class="p-4 border-t border-navy-container flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <p data-design-text-token="label-md" class="font-label text-label-md text-on-navy truncate">Sunita Jadhav</p>
+          <p data-i18n="role_adm" data-design-text-token="body-sm" class="text-body-sm text-on-navy-container truncate">Municipal Admin · NMC</p>
+        </div>
+        <a href="../auth-portal/AuthPortal.html" aria-label="Sign out" class="p-1.5 rounded hover:bg-navy-container text-on-navy-container hover:text-on-navy">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="bg-light-surface-container-lowest border-b border-light-outline-variant px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 data-i18n="md_title" data-design-text-token="headline-md" class="font-headline text-headline-md text-navy">Municipal Master Data</h1>
+          <p data-i18n="md_sub" data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant">Configure staff roles, wards/areas, waste categories, vehicles, drivers, and collection schedules.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="relative">
+            <button type="button" onclick="toggleLangMenu(this)" aria-label="Change language" aria-expanded="false" class="p-2 rounded bg-light-surface-container border border-light-outline-variant text-navy hover:bg-light-surface-container-high inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">translate</span>
+            </button>
+            <div id="lang-menu" class="hidden absolute right-0 mt-1.5 w-36 rounded bg-light-surface-container-lowest border border-light-outline-variant shadow-lg py-1 z-30" role="menu">
+              <button type="button" onclick="setStaffLang(&#39;en&#39;, this)" class="lang-btn w-full text-left px-3 py-2 font-label text-label-md bg-light-secondary-container text-navy" role="menuitem">English</button>
+              <button type="button" onclick="setStaffLang(&#39;hi&#39;, this)" class="lang-btn w-full text-left px-3 py-2 font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low" role="menuitem">हिंदी (Hindi)</button>
+              <button type="button" onclick="setStaffLang(&#39;mr&#39;, this)" class="lang-btn w-full text-left px-3 py-2 font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low" role="menuitem">मराठी (Marathi)</button>
+            </div>
+          </div>
+          <button type="button" class="px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container">
+            <span data-i18n="btn_add" data-design-text-token="label-md">Add record</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="p-6 flex flex-col gap-5">
+        <!-- Module Tabs -->
+        <div class="flex flex-wrap items-center gap-2 border-b border-light-outline-variant pb-3" role="tablist" aria-label="Master data modules">
+          <button data-i18n="tab_users" type="button" onclick="showModule(&#39;users&#39;, this)" class="mod-tab px-3.5 py-2 rounded bg-navy text-on-navy font-label text-label-md">Users &amp; Roles</button>
+          <button data-i18n="tab_wards" type="button" onclick="showModule(&#39;wards&#39;, this)" class="mod-tab px-3.5 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-md">Wards &amp; Areas</button>
+          <button data-i18n="tab_vehicles" type="button" onclick="showModule(&#39;vehicles&#39;, this)" class="mod-tab px-3.5 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-md">Vehicles &amp; Drivers</button>
+          <button data-i18n="tab_schedules" type="button" onclick="showModule(&#39;schedules&#39;, this)" class="mod-tab px-3.5 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-md">Categories &amp; Schedules</button>
+        </div>
+
+        <!-- Users & Roles Table -->
+        <section id="mod-users" class="mod-panel rounded border border-light-outline-variant bg-light-surface-container-lowest overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+              <tr>
+                <th data-i18n="th_staff" scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant">Staff Name</th>
+                <th data-i18n="th_role" scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant">Role (DB-backed)</th>
+                <th data-i18n="th_scope" scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant">Assigned Scope</th>
+                <th data-i18n="th_acct" scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant">Account Status</th>
+                <th data-i18n="th_action" scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-light-outline-variant">
+              <tr>
+                <td class="px-4 py-3 font-semibold text-navy">Rajesh Kulkarni</td>
+                <td class="px-4 py-3 text-body-md">SUPERVISOR</td>
+                <td class="px-4 py-3 text-body-md text-light-on-surface-variant">Zone A (Wards 01–12)</td>
+                <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">ACTIVE</span></td>
+                <td class="px-4 py-3 text-right"><button data-i18n="act_edit" type="button" class="text-label-md text-light-primary hover:underline">Edit role</button></td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3 font-semibold text-navy">Santosh Pawar</td>
+                <td class="px-4 py-3 text-body-md">DRIVER</td>
+                <td class="px-4 py-3 text-body-md text-light-on-surface-variant">DRV-104 · MH-15-GV-4821</td>
+                <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">ACTIVE</span></td>
+                <td class="px-4 py-3 text-right"><button data-i18n="act_deact" type="button" class="text-label-md text-light-primary hover:underline">Deactivate</button></td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3 font-semibold text-navy">Vikram More</td>
+                <td class="px-4 py-3 text-body-md">DRIVER</td>
+                <td class="px-4 py-3 text-body-md text-light-on-surface-variant">DRV-109 · Unassigned</td>
+                <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm">INACTIVE</span></td>
+                <td class="px-4 py-3 text-right"><button data-i18n="act_act" type="button" class="text-label-md text-light-primary hover:underline">Activate</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- Wards Panel -->
+        <section id="mod-wards" class="mod-panel hidden rounded border border-light-outline-variant bg-light-surface-container-lowest p-5">
+          <h2 data-i18n="sec_wards" class="font-title text-title-md text-navy mb-3">Nashik Wards &amp; Areas</h2>
+          <p class="text-body-md text-light-on-surface-variant">Ward 04 (Panchavati: Ramkund Gate, Makhmalabad), Ward 07 (Satpur: College Road, MIDC), Ward 12 (Cidco: Trimurti Chowk).</p>
+        </section>
+
+        <!-- Vehicles Panel -->
+        <section id="mod-vehicles" class="mod-panel hidden rounded border border-light-outline-variant bg-light-surface-container-lowest p-5">
+          <h2 data-i18n="sec_fleet" class="font-title text-title-md text-navy mb-3">Municipal Fleet</h2>
+          <p class="text-body-md text-light-on-surface-variant">MH-15-GV-4821 (Tipper Truck · Active), MH-15-GV-5104 (Compactor · Active), MH-15-GV-3910 (Maintenance).</p>
+        </section>
+
+        <!-- Schedules Panel -->
+        <section id="mod-schedules" class="mod-panel hidden rounded border border-light-outline-variant bg-light-surface-container-lowest overflow-x-auto">
+          <div class="p-4 border-b border-light-outline-variant flex items-center justify-between">
+            <div>
+              <h2 data-i18n="sec_sched" class="font-title text-title-md text-navy">Area Collection Schedules</h2>
+              <p data-i18n="sec_sched_sub" class="text-body-sm text-light-on-surface-variant">Scheduled garbage vehicle arrival windows by ward and area (effective 01 Dec 2026).</p>
+            </div>
+          </div>
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+              <tr>
+                <th data-i18n="th_wa" scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant">Ward / Area</th>
+                <th data-i18n="th_win" scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant">Arrival Window (IST)</th>
+                <th data-i18n="th_freq" scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant">Frequency</th>
+                <th data-i18n="th_veh" scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant">Vehicle</th>
+                <th data-i18n="th_st" scope="col" class="px-4 py-3 font-label text-label-md text-light-on-surface-variant">Status</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-light-outline-variant">
+              <tr>
+                <td class="px-4 py-3 font-semibold text-navy">Ward 04 · Ramkund Gate</td>
+                <td class="px-4 py-3 font-mono text-mono-sm tabular-nums">07:30 – 08:15</td>
+                <td class="px-4 py-3 text-body-md">Daily (Dry &amp; Wet)</td>
+                <td class="px-4 py-3 font-mono text-mono-sm">MH-15-GV-4821</td>
+                <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">ACTIVE</span></td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3 font-semibold text-navy">Ward 07 · College Road</td>
+                <td class="px-4 py-3 font-mono text-mono-sm tabular-nums">08:30 – 09:30</td>
+                <td class="px-4 py-3 text-body-md">Daily (Dry &amp; Wet)</td>
+                <td class="px-4 py-3 font-mono text-mono-sm">MH-15-GV-5104</td>
+                <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">ACTIVE</span></td>
+              </tr>
+              <tr>
+                <td class="px-4 py-3 font-semibold text-navy">Ward 12 · Trimurti Chowk</td>
+                <td class="px-4 py-3 font-mono text-mono-sm tabular-nums">09:45 – 10:45</td>
+                <td class="px-4 py-3 text-body-md">Daily (Dry &amp; Wet)</td>
+                <td class="px-4 py-3 font-mono text-mono-sm">MH-15-GV-4821</td>
+                <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">ACTIVE</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- Architecture Boundary Note -->
+        <aside class="rounded bg-light-surface-container-low border border-light-outline-variant p-4 flex items-start gap-3">
+          <span class="material-symbols-outlined text-light-secondary text-title-lg shrink-0" aria-hidden="true">info</span>
+          <p data-i18n="tenant_note" data-design-text-token="body-sm" class="text-body-sm text-light-on-surface-variant">
+            Tenant Boundary: This portal manages Nashik Municipal Corporation configuration only. Multi-tenant Platform Super Admin operations (tenant provisioning, infrastructure monitoring) are a separate future phase and outside the current MVP.
+          </p>
+        </aside>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    function showModule(id, btn) {
+      document.querySelectorAll('.mod-panel').forEach(function(p) { p.classList.add('hidden'); });
+      document.getElementById('mod-' + id).classList.remove('hidden');
+      document.querySelectorAll('.mod-tab').forEach(function(b) {
+        b.className = 'mod-tab px-3.5 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-md';
+      });
+      btn.className = 'mod-tab px-3.5 py-2 rounded bg-navy text-on-navy font-label text-label-md';
+    }
+    var staffTranslations = {
+      en: {
+        portal_adm: "Municipal Admin",
+        nav_master: "Master Data",
+        nav_rep: "Reports & Analytics",
+        nav_audit: "Audit Log",
+        role_adm: "Municipal Admin · NMC",
+        md_title: "Municipal Master Data",
+        md_sub: "Configure staff roles, wards/areas, waste categories, vehicles, drivers, and collection schedules.",
+        btn_add: "Add record",
+        tab_users: "Users & Roles",
+        tab_wards: "Wards & Areas",
+        tab_vehicles: "Vehicles & Drivers",
+        tab_schedules: "Categories & Schedules",
+        th_staff: "Staff Name",
+        th_role: "Role (DB-backed)",
+        th_scope: "Assigned Scope",
+        th_acct: "Account Status",
+        th_action: "Action",
+        act_edit: "Edit role",
+        act_deact: "Deactivate",
+        act_act: "Activate",
+        sec_wards: "Nashik Wards & Areas",
+        sec_fleet: "Municipal Fleet",
+        sec_sched: "Area Collection Schedules",
+        sec_sched_sub: "Scheduled garbage vehicle arrival windows by ward and area (effective 01 Dec 2026).",
+        th_wa: "Ward / Area",
+        th_win: "Arrival Window (IST)",
+        th_freq: "Frequency",
+        th_veh: "Vehicle",
+        th_st: "Status",
+        tenant_note: "Tenant Boundary: This portal manages Nashik Municipal Corporation configuration only. Multi-tenant Platform Super Admin operations (tenant provisioning, infrastructure monitoring) are a separate future phase and outside the current MVP."
+      },
+      hi: {
+        portal_adm: "नगर पालिका एडमिन",
+        nav_master: "मास्टर डेटा",
+        nav_rep: "रिपोर्ट और विश्लेषण",
+        nav_audit: "ऑडिट लॉग",
+        role_adm: "नगर पालिका एडमिन · NMC",
+        md_title: "नगर पालिका मास्टर डेटा",
+        md_sub: "स्टाफ भूमिकाएं, वार्ड/क्षेत्र, कचरा श्रेणियां, वाहन, ड्राइवर और संग्रह समय सारणी प्रबंधित करें।",
+        btn_add: "रिकॉर्ड जोड़ें",
+        tab_users: "उपयोगकर्ता और भूमिकाएं",
+        tab_wards: "वार्ड और क्षेत्र",
+        tab_vehicles: "वाहन और ड्राइवर",
+        tab_schedules: "श्रेणियां और समय सारणी",
+        th_staff: "कर्मचारी नाम",
+        th_role: "भूमिका",
+        th_scope: "आवंटित क्षेत्र",
+        th_acct: "खाता स्थिति",
+        th_action: "कार्रवाई",
+        act_edit: "भूमिका बदलें",
+        act_deact: "निष्क्रिय करें",
+        act_act: "सक्रिय करें",
+        sec_wards: "नासिक वार्ड और क्षेत्र",
+        sec_fleet: "नगर पालिका वाहन बेड़ा",
+        sec_sched: "क्षेत्र कचरा संग्रह समय सारणी",
+        sec_sched_sub: "वार्ड और क्षेत्र के अनुसार कचरा वाहन आगमन समय (01 दिसंबर 2026 से प्रभावी)।",
+        th_wa: "वार्ड / क्षेत्र",
+        th_win: "आगमन समय (IST)",
+        th_freq: "आवृत्ति",
+        th_veh: "वाहन",
+        th_st: "स्थिति",
+        tenant_note: "किरायेदार सीमा: यह पोर्टल केवल नासिक महानगरपालिका के कॉन्फ़िगरेशन का प्रबंधन करता है। मल्टी-टेनेंट प्लेटफ़ॉर्म सुपर एडमिन संचालन भविष्य का चरण है।"
+      },
+      mr: {
+        portal_adm: "महानगरपालिका प्रशासक",
+        nav_master: "मास्टर डेटा",
+        nav_rep: "अहवाल आणि विश्लेषण",
+        nav_audit: "ऑडिट लॉग",
+        role_adm: "प्रशासक · नाशिक मनपा",
+        md_title: "महानगरपालिका मास्टर डेटा",
+        md_sub: "कर्मचारी भूमिका, प्रभाग/परिसर, कचरा प्रकार, वाहने, ड्रायव्हर आणि संकलन वेळापत्रक व्यवस्थापित करा.",
+        btn_add: "नोंद जोडा",
+        tab_users: "वापरकर्ते आणि भूमिका",
+        tab_wards: "प्रभाग आणि परिसर",
+        tab_vehicles: "वाहने आणि ड्रायव्हर",
+        tab_schedules: "प्रकार आणि वेळापत्रक",
+        th_staff: "कर्मचारी नाव",
+        th_role: "भूमिका",
+        th_scope: "नेमलेले कार्यक्षेत्र",
+        th_acct: "खाते स्थिती",
+        th_action: "कृती",
+        act_edit: "भूमिका बदला",
+        act_deact: "निष्क्रिय करा",
+        act_act: "सक्रिय करा",
+        sec_wards: "नाशिक प्रभाग आणि परिसर",
+        sec_fleet: "महानगरपालिका वाहन ताफा",
+        sec_sched: "परिसर कचरा संकलन वेळापत्रक",
+        sec_sched_sub: "प्रभाग आणि परिसरानुसार कचरा गाडी येण्याची वेळ (01 डिसेंबर 2026 पासून लागू).",
+        th_wa: "प्रभाग / परिसर",
+        th_win: "येण्याची वेळ (IST)",
+        th_freq: "वारंवारता",
+        th_veh: "वाहन",
+        th_st: "स्थिती",
+        tenant_note: "कार्यक्षेत्र मर्यादा: हे पोर्टल फक्त नाशिक महानगरपालिकेच्या सेटिंग्जचे व्यवस्थापन करते. मल्टी-टेनंट प्लॅटफॉर्म सुपर अ‍ॅडमिन कामकाज पुढील टप्प्यात असेल."
+      }
+    };
+    function toggleLangMenu(btn) {
+      var menu = document.getElementById('lang-menu');
+      var isHidden = menu.classList.toggle('hidden');
+      btn.setAttribute('aria-expanded', String(!isHidden));
+    }
+    document.addEventListener('click', function(e) {
+      var menu = document.getElementById('lang-menu');
+      if (menu && !menu.parentElement.contains(e.target)) {
+        menu.classList.add('hidden');
+        var trigger = menu.parentElement.querySelector('button[aria-expanded]');
+        if (trigger) trigger.setAttribute('aria-expanded', 'false');
+      }
+    });
+    function setStaffLang(lang, btn) {
+      document.documentElement.lang = lang;
+      var dict = staffTranslations[lang] || staffTranslations.en;
+      document.querySelectorAll('[data-i18n]').forEach(function(el) {
+        var key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+      document.querySelectorAll('.lang-btn').forEach(function(b) {
+        b.className = 'lang-btn w-full text-left px-3 py-2 font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low';
+      });
+      btn.className = 'lang-btn w-full text-left px-3 py-2 font-label text-label-md bg-light-secondary-container text-navy';
+      var menu = document.getElementById('lang-menu');
+      if (menu) {
+        menu.classList.add('hidden');
+        var trigger = menu.parentElement.querySelector('button[aria-expanded]');
+        if (trigger) trigger.setAttribute('aria-expanded', 'false');
+      }
+    }
+  </script>
+
+
+</body></html>
