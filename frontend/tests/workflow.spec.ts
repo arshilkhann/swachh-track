@@ -47,6 +47,19 @@ for (const [role, email] of Object.entries(accounts)) {
     await expect(page.getByText('Restoring your session…')).toHaveCount(0);
     await expect(page.getByRole('alert').filter({ hasText: /could not/ })).toHaveCount(0);
     if (role === 'ADMIN') {
+      const staffEmail = `staff-${crypto.randomUUID()}@example.test`;
+      const initialPassword = crypto.randomUUID();
+      await page.getByRole('button', { name: 'Add record', exact: true }).click();
+      await page.getByPlaceholder('e.g., Suresh Patil').fill('Smoke Test Staff');
+      await page.getByPlaceholder('suresh.patil@nmc.gov.in').fill(staffEmail);
+      await page.getByLabel('Initial password').fill(initialPassword);
+      const staffCreation = page.waitForResponse(response => response.url() === `${api}/admin/users`
+        && response.request().method() === 'POST');
+      await page.locator('button[type=submit]').click();
+      const { user } = await dataFrom(await staffCreation, 201);
+      expect(user.email).toBe(staffEmail);
+      expect(user.passwordHash).toBeUndefined();
+      await expect(page.getByText(staffEmail, { exact: true })).toBeVisible();
       await page.getByRole('button', { name: 'Audit Log', exact: true }).click();
       await expect(page.locator('tbody tr').first()).toBeVisible();
       await page.getByRole('button', { name: 'Reports & Analytics', exact: true }).click();

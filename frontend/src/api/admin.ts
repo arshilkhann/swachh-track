@@ -45,7 +45,7 @@ export async function createStaffUserApi(input: {
   scope: string;
   phone?: string;
   vehicleNumber?: string;
-  password?: string;
+  password: string;
 }): Promise<UserAccount> {
   const { data } = await api.post('/admin/users', input);
   return mapUser(data.data.user);

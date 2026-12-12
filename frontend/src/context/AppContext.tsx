@@ -217,7 +217,7 @@ interface AppContextValue {
   approveVerification: (complaintId: string) => Promise<void>;
   returnVerification: (complaintId: string, reason: string) => Promise<void>;
   submitCitizenFeedback: (complaintId: string, feedback: Omit<CitizenFeedback, 'submittedAtIst'>) => Promise<void>;
-  addStaffUser: (input: { name: string; email: string; role: UserRole; scope: string; vehicleNumber?: string }) => Promise<void>;
+  addStaffUser: (input: { name: string; email: string; role: UserRole; scope: string; password: string; vehicleNumber?: string }) => Promise<void>;
   updateUserRole: (userId: string, role: UserRole, scope: string) => Promise<void>;
   toggleUserStatus: (userId: string) => Promise<void>;
   addWard: (input: { code: string; name: string; zone: string; areas: string[] }) => Promise<void>;
@@ -892,7 +892,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   // ── Admin: users ──────────────────────────────────────────────────────────
   const addStaffUser = async (input: {
-    name: string; email: string; role: UserRole; scope: string; vehicleNumber?: string;
+    name: string; email: string; role: UserRole; scope: string; password: string; vehicleNumber?: string;
   }) => {
     const user = await createStaffUserApi({
       name: input.name,
@@ -900,7 +900,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       role: input.role,
       scope: input.scope,
       vehicleNumber: input.vehicleNumber,
-      password: '',
+      password: input.password,
     });
     setUsers((prev) => [...prev, user]);
   };

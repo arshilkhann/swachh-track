@@ -38,6 +38,9 @@ export const AdminMasterDataScreen: React.FC = () => {
   // Add record modal fields
   const [staffName, setStaffName] = useState('');
   const [staffEmail, setStaffEmail] = useState('');
+  const [staffPassword, setStaffPassword] = useState('');
+  const [saveError, setSaveError] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
   const [staffRole, setStaffRole] = useState<UserRole>('DRIVER');
   const [staffScope, setStaffScope] = useState('Zone A (Wards 01–12)');
   const [staffVehicle, setStaffVehicle] = useState('');
@@ -80,56 +83,68 @@ export const AdminMasterDataScreen: React.FC = () => {
     setEditingUser(null);
   };
 
-  const handleAddRecord = (e: React.FormEvent) => {
+  const handleAddRecord = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (activeTab === 'users') {
-      if (!staffName.trim() || !staffEmail.trim()) return;
-      addStaffUser({
-        name: staffName,
-        email: staffEmail,
-        role: staffRole,
-        scope: staffScope,
-        vehicleNumber: staffRole === 'DRIVER' ? staffVehicle || undefined : undefined,
-      });
-      notify(`Added ${staffRole} account for ${staffName.trim()}.`);
-      setStaffName('');
-      setStaffEmail('');
-      setStaffVehicle('');
-    } else if (activeTab === 'wards') {
-      if (!wardCode.trim() || !wardName.trim()) return;
-      const areasList = wardAreas
-        .split(',')
-        .map((s) => s.trim())
-        .filter(Boolean);
-      addWard({
-        code: wardCode,
-        name: wardName,
-        zone: wardZone,
-        areas: areasList.length > 0 ? areasList : [wardName.trim()],
-      });
-      notify(`Added ${wardCode.trim()} — ${wardName.trim()}.`);
-      setWardName('');
-      setWardAreas('');
-    } else if (activeTab === 'vehicles') {
-      if (!vehReg.trim()) return;
-      addVehicle({
-        registration: vehReg,
-        type: vehType,
-        zone: vehZone,
-      });
-      notify(`Added vehicle ${vehReg.trim().toUpperCase()}.`);
-      setVehReg('');
-    } else {
-      if (!schedWardArea.trim() || !schedWindow.trim()) return;
-      addSchedule({
-        wardArea: schedWardArea,
-        windowIst: schedWindow,
-        frequency: schedFreq,
-        vehicle: schedVehicle,
-      });
-      notify(`Added collection schedule for ${schedWardArea.trim()}.`);
+    if (isSaving) return;
+    setSaveError('');
+    setIsSaving(true);
+    try {
+      if (activeTab === 'users') {
+        if (!staffName.trim() || !staffEmail.trim()) return;
+        await addStaffUser({
+          name: staffName,
+          email: staffEmail,
+          password: staffPassword,
+          role: staffRole,
+          scope: staffScope,
+          vehicleNumber: staffRole === 'DRIVER' ? staffVehicle || undefined : undefined,
+        });
+        notify(`Added ${staffRole} account for ${staffName.trim()}.`);
+        setStaffName('');
+        setStaffEmail('');
+        setStaffPassword('');
+        setStaffVehicle('');
+      } else if (activeTab === 'wards') {
+        if (!wardCode.trim() || !wardName.trim()) return;
+        const areasList = wardAreas
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean);
+        await addWard({
+          code: wardCode,
+          name: wardName,
+          zone: wardZone,
+          areas: areasList.length > 0 ? areasList : [wardName.trim()],
+        });
+        notify(`Added ${wardCode.trim()} — ${wardName.trim()}.`);
+        setWardName('');
+        setWardAreas('');
+      } else if (activeTab === 'vehicles') {
+        if (!vehReg.trim()) return;
+        await addVehicle({
+          registration: vehReg,
+          type: vehType,
+          zone: vehZone,
+        });
+        notify(`Added vehicle ${vehReg.trim().toUpperCase()}.`);
+        setVehReg('');
+      } else {
+        if (!schedWardArea.trim() || !schedWindow.trim()) return;
+        await addSchedule({
+          wardArea: schedWardArea,
+          windowIst: schedWindow,
+          frequency: schedFreq,
+          vehicle: schedVehicle,
+        });
+        notify(`Added collection schedule for ${schedWardArea.trim()}.`);
+      }
+      setShowAddModal(false);
+    } catch (error: unknown) {
+      setSaveError((error as { response?: { data?: { message?: string } } }).response?.data?.message
+        ?? 'The record could not be saved.');
+    } finally {
+      setIsSaving(false);
     }
-    setShowAddModal(false);
   };
 
   return (
@@ -141,7 +156,7 @@ export const AdminMasterDataScreen: React.FC = () => {
       headerActions={
         <button
           type="button"
-          onClick={() => setShowAddModal(true)}
+          onClick={() => { setSaveError(''); setStaffPassword(''); setShowAddModal(true); }}
           className="px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container"
         >
           {t('btn_add')}
@@ -665,6 +680,7 @@ export const AdminMasterDataScreen: React.FC = () => {
             </div>
 
             <form onSubmit={handleAddRecord} className="flex flex-col gap-3.5">
+              {saveError && <p role="alert">{saveError}</p>}
               {activeTab === 'users' && (
                 <>
                   <label className="flex flex-col gap-1">
@@ -686,6 +702,19 @@ export const AdminMasterDataScreen: React.FC = () => {
                       placeholder="suresh.patil@nmc.gov.in"
                       value={staffEmail}
                       onChange={(e) => setStaffEmail(e.target.value)}
+                      className="rounded border border-light-outline-variant px-3 py-2 text-body-md"
+                    />
+                  </label>
+                  <label className="flex flex-col gap-1">
+                    <span className="font-label text-label-md text-navy">Initial password</span>
+                    <input
+                      type="password"
+                      autoComplete="new-password"
+                      minLength={8}
+                      maxLength={128}
+                      required
+                      value={staffPassword}
+                      onChange={e => setStaffPassword(e.target.value)}
                       className="rounded border border-light-outline-variant px-3 py-2 text-body-md"
                     />
                   </label>

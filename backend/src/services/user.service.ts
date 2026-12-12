@@ -61,14 +61,14 @@ export const userService = {
       name: string;
       email: string;
       phone?: string;
-      password?: string;
+      password: string;
       role: 'DRIVER' | 'SUPERVISOR' | 'ADMIN';
       scope: string;
       vehicleNumber?: string;
     },
     requestId?: string
   ) {
-    const passwordHash = await hashPassword(input.password || 'Swachh@2026');
+    const passwordHash = await hashPassword(input.password);
     const driverCode =
       input.role === 'DRIVER' ? `DRV-${Math.floor(115 + Math.random() * 880)}` : null;
     const resolvedScope = driverCode

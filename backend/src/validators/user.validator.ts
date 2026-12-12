@@ -27,7 +27,7 @@ export const createStaffUserSchema = z
         message: 'Phone number must contain 10 to 15 digits',
       })
       .optional(),
-    password: z.string().min(8).max(128).optional(),
+    password: z.string().min(8).max(128),
     role: z.enum([UserRole.DRIVER, UserRole.SUPERVISOR, UserRole.ADMIN]),
     scope: z.string().trim().min(2).max(120),
     vehicleNumber: z.string().trim().min(4).max(24).optional(),
