@@ -1,5 +1,5 @@
 import { TaskQrCheckIn } from '../components/TaskQrCheckIn';
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { MobilePortalShell } from '../components/MobilePortalShell';
 import { NashikMap } from '../components/NashikMap';
 import { ResilientImage } from '../components/ResilientImage';
@@ -7,6 +7,7 @@ import { StatusBadge, WasteTypeBadge } from '../components/StatusBadge';
 import { useApp } from '../context/AppContext';
 import { verifyPhotoExifGps } from '../utils/exifGps';
 import { getComplaintCoords } from '../utils/geo';
+import { prepareEvidencePhoto } from '../utils/evidencePhoto';
 
 export const DriverTaskDetailScreen: React.FC = () => {
   const {
@@ -31,10 +32,14 @@ export const DriverTaskDetailScreen: React.FC = () => {
   const [photoMeta, setPhotoMeta] = useState('');
   const [note, setNote] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isPreparingPhoto, setIsPreparingPhoto] = useState(false);
+  const [evidenceError, setEvidenceError] = useState('');
   const [showMapPin, setShowMapPin] = useState(false);
   const [showBlockerBox, setShowBlockerBox] = useState(false);
   const [blockerText, setBlockerText] = useState('');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  useEffect(() => () => { if (photoUrl) URL.revokeObjectURL(photoUrl); }, [photoUrl]);
 
   if (!task) return <p role="status">Task unavailable</p>;
 
@@ -43,23 +48,34 @@ export const DriverTaskDetailScreen: React.FC = () => {
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const gps = await verifyPhotoExifGps(file);
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setPhotoUrl(reader.result);
-        setPhotoName(file.name);
-        setPhotoFile(file);
-        const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
-        setPhotoMeta(gps.hasGps ? `EXIF GPS (${gps.latitude}, ${gps.longitude}) · ${sizeMb} MB` : `GPS metadata unavailable · ${sizeMb} MB`);
-      }
-    };
-    reader.readAsDataURL(file);
+    e.currentTarget.value = '';
+    setEvidenceError('');
+    setToastMessage(null);
+    setPhotoFile(null);
+    setPhotoUrl('');
+    setPhotoName('');
+    setPhotoMeta('');
+    setIsPreparingPhoto(true);
+    try {
+      const photo = await prepareEvidencePhoto(file);
+      const gps = await verifyPhotoExifGps(file);
+      const sizeMb = (photo.size / (1024 * 1024)).toFixed(1);
+      setPhotoUrl(URL.createObjectURL(photo));
+      setPhotoName(photo.name);
+      setPhotoFile(photo);
+      setPhotoMeta(gps.hasGps ? `EXIF GPS (${gps.latitude}, ${gps.longitude}) · ${sizeMb} MB` : `GPS metadata unavailable · ${sizeMb} MB`);
+    } catch (error) {
+      setEvidenceError(error instanceof Error ? error.message : 'Could not prepare the photo.');
+    } finally {
+      setIsPreparingPhoto(false);
+    }
   };
 
   const handleSubmitEvidence = async () => {
     if (!photoFile || note.trim().length < 3 || isSubmitting) return;
     setIsSubmitting(true);
+    setEvidenceError('');
+    setToastMessage(null);
     try {
       await submitDriverEvidence(task.id, {
         photoFile,
@@ -70,8 +86,10 @@ export const DriverTaskDetailScreen: React.FC = () => {
       });
       setToastMessage('Submitted for supervisor verification (PENDING_VERIFICATION).');
     } catch (error: unknown) {
-      setToastMessage((error as { response?: { data?: { message?: string } } }).response?.data?.message
-        ?? 'Failed to submit evidence. Please try again.');
+      const failure = error as { code?: string; response?: { data?: { message?: string } } };
+      setEvidenceError(failure.response?.data?.message
+        ?? (failure.code === 'ECONNABORTED' ? 'Evidence submission timed out. Check your connection and try again.'
+          : 'Could not submit evidence. Check your connection and try again.'));
     } finally {
       setIsSubmitting(false);
     }
@@ -196,9 +214,10 @@ export const DriverTaskDetailScreen: React.FC = () => {
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
+            disabled={isPreparingPhoto || isSubmitting}
             className="px-2.5 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-sm text-navy shrink-0"
           >
-            {photoFile ? t('replaceBtn') : 'Choose photo'}
+            {isPreparingPhoto ? 'Preparing photo…' : photoFile ? t('replaceBtn') : 'Choose photo'}
           </button>
         </div>
 
@@ -214,6 +233,7 @@ export const DriverTaskDetailScreen: React.FC = () => {
           />
         </label>
 
+        {evidenceError && <p role="alert" className="text-light-error">{evidenceError}</p>}
         {toastMessage && (
           <div className="rounded bg-success-container p-3 text-on-success-container text-body-sm" role="status">
             {toastMessage}
@@ -229,7 +249,7 @@ export const DriverTaskDetailScreen: React.FC = () => {
           <span className="material-symbols-outlined text-title-md" aria-hidden="true">
             upload_file
           </span>
-          <span>{t('submitForVerifyBtn')}</span>
+          <span>{isSubmitting ? 'Submitting evidence…' : t('submitForVerifyBtn')}</span>
         </button>
 
         <button

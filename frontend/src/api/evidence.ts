@@ -28,6 +28,7 @@ export async function uploadEvidenceApi(
 
   const { data } = await api.post('/evidence/upload', form, {
     headers: { 'Content-Type': 'multipart/form-data' },
+    timeout: 60000,
   });
   return data.data.evidence as UploadedEvidence;
 }
