@@ -8,7 +8,7 @@ export const driverController = {
   },
 
   async startTask(req: Request, res: Response): Promise<void> {
-    const complaint = await driverService.startTask(req.auth!, String(req.params.id), req.requestId);
+    const complaint = await driverService.startTask(req.auth!, String(req.params.id), req.body, req.requestId);
     res.status(200).json({ success: true, data: { complaint } });
   },
 

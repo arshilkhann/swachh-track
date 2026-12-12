@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { getLocation, type TaskCheckIn } from '../components/TaskQrCheckIn';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   loginApi,
   registerApi,
@@ -46,7 +47,6 @@ import {
 } from '../api/driver';
 import {
   listRoutesApi,
-  pinStopApi,
   updateGpsApi,
 } from '../api/routes';
 import {
@@ -83,7 +83,7 @@ import {
   WasteCategoryKey,
   WasteType,
 } from '../types';
-import { detectGarbageHotspots, haversineDistanceKm } from '../utils/geo';
+import { detectGarbageHotspots } from '../utils/geo';
 import { maskMobileNumber } from '../utils/masking';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -110,13 +110,6 @@ function formatIstDateShort(): string {
   const utcMs = Date.now() + new Date().getTimezoneOffset() * 60 * 1000;
   const ist = new Date(utcMs + istOffsetMs);
   return `${String(ist.getDate()).padStart(2,'0')} ${months[ist.getMonth()]} ${ist.getFullYear()}`;
-}
-
-function formatIstTimeOnly(): string {
-  const istOffsetMs = 5.5 * 60 * 60 * 1000;
-  const utcMs = Date.now() + new Date().getTimezoneOffset() * 60 * 1000;
-  const ist = new Date(utcMs + istOffsetMs);
-  return `${String(ist.getHours()).padStart(2,'0')}:${String(ist.getMinutes()).padStart(2,'0')} IST`;
 }
 
 function authUserToAccount(u: AuthUser): UserAccount {
@@ -178,7 +171,6 @@ interface AppContextValue {
   vehicles: VehicleRecord[];
   schedules: CollectionSchedule[];
   vehicleRoutes: ScheduledVehicleRoute[];
-  pinnedStopsByRoute: Record<string, string>;
   eventRequests: EventPickupRequest[];
   complaints: ComplaintRecord[];
   detectedHotspots: GarbageHotspot[];
@@ -191,15 +183,14 @@ interface AppContextValue {
   markNotificationRead: (notificationId: string) => void;
   markAllNotificationsReadForRole: (role: UserRole) => void;
   clearNotificationsForRole: (role: UserRole) => void;
-  pinStopForRoute: (routeId: string, stopId: string) => void;
   login: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
   registerCitizen: (input: { name: string; email: string; phone: string; password: string }) => Promise<{ ok: boolean; error?: string }>;
   updateProfile: (input: { name: string; phone: string; scope?: string; password?: string }) => Promise<{ ok: boolean; error?: string }>;
   logout: () => void;
-  advanceVehicleStop: (routeId: string) => void;
-  updateVehicleLiveCoords: (routeId: string, lat: number, lng: number) => void;
-  resetVehicleRoute: (routeId: string) => void;
-  scanRouteStopQr: (qrCode: string) => Promise<{ ok: boolean; message: string; routeCode?: string; stopName?: string; visitedAtIst?: string }>;
+  sharedRouteId: string | null;
+  setSharedRouteId: (id: string | null) => void;
+  gpsNotice: string | null;
+  scanRouteStopQr: (checkIn: TaskCheckIn) => Promise<{ ok: boolean; message: string; routeCode?: string; stopName?: string; visitedAtIst?: string }>;
   getAreaVehicleForWard: (wardLabel: string) => { vehicleReg: string; vehicleType: string; driverId: string; driverName: string };
   requestEventVehicle: (input: { eventName: string; eventDate: string; timeWindow: string; guestScale: EventPickupRequest['guestScale']; wasteType: WasteType; ward: string; areaAddress: string; vehicleReg: string; notes?: string }) => Promise<EventPickupRequest>;
   approveEventVehicle: (eventId: string, vehicleReg: string, driverId: string) => Promise<void>;
@@ -211,7 +202,7 @@ interface AppContextValue {
   assignComplaint: (complaintId: string, input: { priority: PriorityLevel; driverId: string; vehicleId: string; reason?: string }) => Promise<void>;
   reviewComplaint: (id: string, priority: PriorityLevel, internalNote?: string) => Promise<void>;
   rejectComplaint: (complaintId: string, reason: string) => Promise<void>;
-  startDriverTask: (complaintId: string) => Promise<void>;
+  startDriverTask: (complaintId: string, checkIn: TaskCheckIn) => Promise<void>;
   submitDriverEvidence: (complaintId: string, input: { photoFile?: File | null; photoUrl: string; photoName: string; photoMeta: string; note: string }) => Promise<void>;
   reportDriverBlocker: (complaintId: string, reason: string) => Promise<void>;
   approveVerification: (complaintId: string) => Promise<void>;
@@ -240,6 +231,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   // Auth
   const complaintRevision = useRef(0);
+  const [sharedRouteId, setSharedRouteId] = useState<string | null>(null);
+  const [gpsNotice, setGpsNotice] = useState<string | null>(null);
   const [currentUser, setCurrentUser] = useState<UserAccount | null>(null);
   const [startupError, setStartupError] = useState<string | null>(null);
   const [isBootstrapping, setIsBootstrapping] = useState(true);
@@ -255,7 +248,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [vehicles, setVehicles] = useState<VehicleRecord[]>([]);
   const [schedules, setSchedules] = useState<CollectionSchedule[]>([]);
   const [vehicleRoutes, setVehicleRoutes] = useState<ScheduledVehicleRoute[]>([]);
-  const [pinnedStopsByRoute, setPinnedStopsByRoute] = useState<Record<string, string>>({});
   const [eventRequests, setEventRequests] = useState<EventPickupRequest[]>([]);
   const [complaints, setComplaints] = useState<ComplaintRecord[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>([]);
@@ -273,17 +265,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [activeToast]);
 
   const dismissToast = () => setActiveToast(null);
-
-  const buildNotification = (
-    input: Omit<AppNotification, 'id' | 'timestampIst' | 'read'>
-  ): AppNotification => ({
-    ...input,
-    id: `ntf-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
-    timestampIst: formatIstTimeOnly(),
-    read: false,
-  });
-
-  const maybeShowToast = (notif: AppNotification) => setActiveToast(notif);
 
   // ── Language ──────────────────────────────────────────────────────────────
   const setLang = (l: Language) => {
@@ -372,7 +353,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setVehicles([]);
     setSchedules([]);
     setVehicleRoutes([]);
-    setPinnedStopsByRoute({});
+    setSharedRouteId(null);
     setComplaints([]);
     setEventRequests([]);
     setAuditLogs([]);
@@ -521,164 +502,47 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   // ── Vehicle tracking (local-only — GPS data lives in memory) ─────────────
-  const checkVehicleProximityNotification = (
-    routeObj: ScheduledVehicleRoute,
-    nextIdx: number,
-    etaMinutes: number,
-    pinnedMap: Record<string, string>
-  ): AppNotification | null => {
-    const pinnedId = pinnedMap[routeObj.id] ?? routeObj.stops[3]?.id;
-    const pinnedIdx = routeObj.stops.findIndex((s) => s.id === pinnedId);
-    if (pinnedIdx < 0) return null;
-    const pinnedStop = routeObj.stops[pinnedIdx];
-    const currentStop = routeObj.stops[nextIdx];
-    const stopsAway = pinnedIdx - nextIdx;
-    if (stopsAway === 1) {
-      return buildNotification({
-        recipientRole: 'CITIZEN',
-        title: `Collection Van 1 Stop Away (${pinnedStop.stopName})`,
-        message: `${routeObj.vehicleReg} (${routeObj.routeCode}) just reached ${currentStop.stopName} and is approaching ${pinnedStop.stopName} (ETA ${etaMinutes} min).`,
-        severity: 'warning',
-        category: 'VEHICLE_NEARBY',
-        actionRoute: 'citizen-track',
-        actionLabel: 'Track Live Van',
-        relatedEntityId: routeObj.id,
-      });
-    }
-    if (stopsAway === 0) {
-      return buildNotification({
-        recipientRole: 'CITIZEN',
-        title: `Collection Vehicle Arrived at ${pinnedStop.stopName}!`,
-        message: `${routeObj.vehicleReg} (${routeObj.routeCode}) is at your pinned stop now. Bring segregated bins outside.`,
-        severity: 'success',
-        category: 'VEHICLE_NEARBY',
-        actionRoute: 'citizen-track',
-        actionLabel: 'View Live Status',
-        relatedEntityId: routeObj.id,
-      });
-    }
-    return null;
-  };
+  const updateVehicleLiveCoords = useCallback(async (routeId: string, lat: number, lng: number) => {
+    const updated = await updateGpsApi(routeId, lat, lng);
+    setVehicleRoutes(prev => prev.map(route => route.id === updated.id ? updated : route));
+  }, []);
 
-  const pinStopForRoute = async (routeId: string, stopId: string) => {
-    const matchedRoute = vehicleRoutes.find((r) => r.id === routeId);
-    let immediateNotif: AppNotification | null = null;
-    if (matchedRoute) {
-      const stopIdx = matchedRoute.stops.findIndex((s) => s.id === stopId);
-      const stopsAway = stopIdx - matchedRoute.currentStopIndex;
-      const targetStop = matchedRoute.stops[stopIdx];
-      if (targetStop && stopsAway === 1) {
-        immediateNotif = buildNotification({
-          recipientRole: 'CITIZEN',
-          title: `Collection Van Approaching ${targetStop.stopName}`,
-          message: `${matchedRoute.vehicleReg} (${matchedRoute.routeCode}) is 1 stop away (ETA ${matchedRoute.etaMinutesToNext} min).`,
-          severity: 'warning',
-          category: 'VEHICLE_NEARBY',
-          actionRoute: 'citizen-track',
-          actionLabel: 'Track Live Van',
-          relatedEntityId: matchedRoute.id,
-        });
-      } else if (targetStop && stopsAway === 0) {
-        immediateNotif = buildNotification({
-          recipientRole: 'CITIZEN',
-          title: `Collection Vehicle at ${targetStop.stopName}!`,
-          message: `${matchedRoute.vehicleReg} (${matchedRoute.routeCode}) is currently at your pinned stop.`,
-          severity: 'success',
-          category: 'VEHICLE_NEARBY',
-          actionRoute: 'citizen-track',
-          actionLabel: 'View Stop',
-          relatedEntityId: matchedRoute.id,
-        });
+  useEffect(() => {
+    if (!sharedRouteId || currentUser?.role !== 'DRIVER') {
+      setGpsNotice(null);
+      return;
+    }
+    const routeId = sharedRouteId;
+    let active = true;
+    let pending = false;
+    setGpsNotice('Waiting for GPS…');
+
+    async function publish() {
+      if (!active || pending) return;
+      pending = true;
+      try {
+        const { latitude, longitude, accuracy } = await getLocation();
+        if (!active) return;
+        if (accuracy > 100) throw new Error('Waiting for a more accurate GPS fix.');
+        await updateVehicleLiveCoords(routeId, latitude, longitude);
+        if (active) setGpsNotice('Vehicle position shared with citizens.');
+      } catch (error) {
+        if (active) setGpsNotice(error instanceof Error ? error.message : 'Could not publish vehicle location.');
+      } finally {
+        pending = false;
       }
     }
-    setPinnedStopsByRoute((prev) => ({ ...prev, [routeId]: stopId }));
-    if (immediateNotif) {
-      setNotifications((prev) => [immediateNotif!, ...prev].slice(0, 40));
-      maybeShowToast(immediateNotif);
-    }
-    // Persist to backend (best-effort)
-    try { await pinStopApi(routeId, stopId); } catch { /* ignore */ }
-  };
 
-  const advanceVehicleStop = (routeId: string) => {
-    let generatedNotif: AppNotification | null = null;
-    const currentRoute = vehicleRoutes.find((r) => r.id === routeId);
-    if (currentRoute) {
-      const maxIdx = currentRoute.stops.length - 1;
-      const nextIdx = currentRoute.currentStopIndex >= maxIdx ? 0 : currentRoute.currentStopIndex + 1;
-      const etaMinutes = nextIdx >= maxIdx ? 0 : Math.max(2, (maxIdx - nextIdx) * 3);
-      generatedNotif = checkVehicleProximityNotification(currentRoute, nextIdx, etaMinutes, pinnedStopsByRoute);
-    }
-    setVehicleRoutes((prev) =>
-      prev.map((r) => {
-        if (r.id !== routeId) return r;
-        const maxIdx = r.stops.length - 1;
-        const nextIdx = r.currentStopIndex >= maxIdx ? 0 : r.currentStopIndex + 1;
-        const currentStop = r.stops[nextIdx];
-        const nextStop = r.stops[Math.min(nextIdx + 1, maxIdx)];
-        return {
-          ...r,
-          currentStopIndex: nextIdx,
-          currentLat: currentStop?.lat ?? r.currentLat,
-          currentLng: currentStop?.lng ?? r.currentLng,
-          etaMinutesToNext: nextIdx >= maxIdx ? 0 : Math.max(2, (maxIdx - nextIdx) * 3),
-          lastPingIst: `${nextStop?.scheduledTimeIst ?? '08:00'} IST`,
-        };
-      })
-    );
-    if (generatedNotif) {
-      setNotifications((prev) => [generatedNotif!, ...prev].slice(0, 40));
-      maybeShowToast(generatedNotif);
-    }
-  };
-
-  const updateVehicleLiveCoords = async (routeId: string, lat: number, lng: number) => {
-    const matched = vehicleRoutes.find((r) => r.id === routeId);
-    if (!matched) return;
-    let closestIdx = matched.currentStopIndex;
-    let minDist = Infinity;
-    matched.stops.forEach((st, idx) => {
-      const dist = haversineDistanceKm(lat, lng, st.lat, st.lng);
-      if (dist < minDist) { minDist = dist; closestIdx = idx; }
-    });
-    const maxIdx = matched.stops.length - 1;
-    const nextIdx = minDist <= 0.45 ? closestIdx : matched.currentStopIndex;
-    const etaMinutes = nextIdx >= maxIdx ? 0 : Math.max(2, (maxIdx - nextIdx) * 3);
-    const liveNotif =
-      nextIdx !== matched.currentStopIndex
-        ? checkVehicleProximityNotification(matched, nextIdx, etaMinutes, pinnedStopsByRoute)
-        : null;
-    setVehicleRoutes((prev) =>
-      prev.map((r) =>
-        r.id === routeId
-          ? {
-              ...r,
-              currentLat: Number(lat.toFixed(5)),
-              currentLng: Number(lng.toFixed(5)),
-              currentStopIndex: nextIdx,
-              etaMinutesToNext: etaMinutes,
-              liveGpsActive: true,
-              lastPingIst: formatIstTimeOnly(),
-            }
-          : r
-      )
-    );
-    if (liveNotif) {
-      setNotifications((prev) => [liveNotif, ...prev].slice(0, 40));
-      maybeShowToast(liveNotif);
-    }
-    try { await updateGpsApi(routeId, lat, lng); } catch { /* ignore */ }
-  };
-
-  const resetVehicleRoute = async () => {
-    setVehicleRoutes(await listRoutesApi());
-  };
+    void publish();
+    const timer = window.setInterval(publish, 10000);
+    return () => { active = false; window.clearInterval(timer); };
+  }, [sharedRouteId, currentUser?.role, updateVehicleLiveCoords]);
 
   const scanRouteStopQr = async (
-    qrCode: string
+    checkIn: TaskCheckIn
   ): Promise<{ ok: boolean; message: string; routeCode?: string; stopName?: string; visitedAtIst?: string }> => {
     try {
-      const result = await scanQrApi(qrCode);
+      const result = await scanQrApi(checkIn);
       setVehicleRoutes(prev => prev.map(route => route.id === result.route.id ? result.route : route));
       const message = result.alreadyVisited
         ? `${result.stopName} was already verified at ${result.visitedAtIst}.`
@@ -823,8 +687,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     } catch { /* ignore */ }
   };
 
-  const startDriverTask = async (complaintId: string) => {
-    const updated = await startDriverTaskApi(complaintId);
+  const startDriverTask = async (complaintId: string, checkIn: TaskCheckIn) => {
+    const updated = await startDriverTaskApi(complaintId, checkIn);
     complaintRevision.current += 1;
     setComplaints((prev) => prev.map((c) => (c.id === complaintId ? updated : c)));
   };
@@ -982,7 +846,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         vehicles,
         schedules,
         vehicleRoutes,
-        pinnedStopsByRoute,
         eventRequests,
         complaints,
         detectedHotspots,
@@ -995,14 +858,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         markNotificationRead,
         markAllNotificationsReadForRole,
         clearNotificationsForRole,
-        pinStopForRoute,
         login,
         registerCitizen,
         updateProfile,
         logout,
-        advanceVehicleStop,
-        updateVehicleLiveCoords,
-        resetVehicleRoute,
+        sharedRouteId,
+        setSharedRouteId,
+        gpsNotice,
         scanRouteStopQr,
         getAreaVehicleForWard,
         requestEventVehicle,

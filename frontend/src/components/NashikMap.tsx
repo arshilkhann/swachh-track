@@ -5,7 +5,7 @@ import {
   GarbageHotspot,
   ScheduledVehicleRoute,
 } from '../types';
-import { getComplaintCoords } from '../utils/geo';
+import { getComplaintCoords, haversineDistanceKm } from '../utils/geo';
 
 interface NashikMapProps {
   center?: [number, number];
@@ -103,20 +103,10 @@ export const NashikMap: React.FC<NashikMapProps> = ({
         dashArray: '8 6',
       }).addTo(group);
 
-      const completedCoords = route.stops
-        .slice(0, route.currentStopIndex + 1)
-        .map((s): [number, number] => [s.lat, s.lng]);
-      if (completedCoords.length >= 2) {
-        L.polyline(completedCoords, {
-          color: '#00684A',
-          weight: 5,
-          opacity: 0.92,
-        }).addTo(group);
-      }
-
       route.stops.forEach((stop, idx) => {
-        const isCurrent = idx === route.currentStopIndex;
-        const isVisited = Boolean(stop.visitedAtIst) || idx < route.currentStopIndex;
+        const isCurrent = Boolean(route.gpsReportedAt) && idx === route.currentStopIndex &&
+          haversineDistanceKm(route.currentLat, route.currentLng, stop.lat, stop.lng) <= 0.1;
+        const isVisited = Boolean(stop.visitedAtIst);
         const isPinned = stop.id === pinnedStopId;
 
         const bg = isCurrent
@@ -144,7 +134,7 @@ export const NashikMap: React.FC<NashikMapProps> = ({
             <div style="font-weight:700;color:#0F2942;font-size:13px;">${escapeHtml(stop.stopName)}</div>
             <div style="color:#475569;font-size:11px;margin-top:2px;">${escapeHtml(stop.landmark)}</div>
             <div style="margin-top:6px;font-size:11px;color:#0F2942;">
-              <strong>ETA:</strong> ${escapeHtml(stop.etaTimeIst)} IST
+              <strong>Scheduled:</strong> ${escapeHtml(stop.scheduledTimeIst)} IST
             </div>
             ${
               stop.visitedAtIst
@@ -158,32 +148,34 @@ export const NashikMap: React.FC<NashikMapProps> = ({
         }
       });
 
-      // Live Vehicle Marker
-      const truckLat = route.currentLat || route.stops[route.currentStopIndex]?.lat || center[0];
-      const truckLng = route.currentLng || route.stops[route.currentStopIndex]?.lng || center[1];
-      boundsPoints.push([truckLat, truckLng]);
+      if (route.gpsReportedAt) {
+        // Live Vehicle Marker
+        const truckLat = route.currentLat;
+        const truckLng = route.currentLng;
+        boundsPoints.push([truckLat, truckLng]);
 
-      const truckIcon = L.divIcon({
-        className: 'nmc-truck-divicon',
-        html: `<div style="padding:4px 8px;border-radius:8px;background:#0F2942;color:#FFFFFF;border:2px solid #34D399;box-shadow:0 4px 12px rgba(15,41,66,0.45);display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:11px;font-weight:700;">
-          <span>🚛</span><span>${escapeHtml(route.vehicleReg)}</span>
-        </div>`,
-        iconSize: [120, 28],
-        iconAnchor: [60, 14],
-      });
+        const truckIcon = L.divIcon({
+          className: 'nmc-truck-divicon',
+          html: `<div style="padding:4px 8px;border-radius:8px;background:#0F2942;color:#FFFFFF;border:2px solid #34D399;box-shadow:0 4px 12px rgba(15,41,66,0.45);display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:11px;font-weight:700;">
+            <span>🚛</span><span>${escapeHtml(route.vehicleReg)}</span>
+          </div>`,
+          iconSize: [120, 28],
+          iconAnchor: [60, 14],
+        });
 
-      const truckMarker = L.marker([truckLat, truckLng], {
-        icon: truckIcon,
-        zIndexOffset: 900,
-      }).addTo(group);
+        const truckMarker = L.marker([truckLat, truckLng], {
+          icon: truckIcon,
+          zIndexOffset: 900,
+        }).addTo(group);
 
-      truckMarker.bindPopup(
-        `<div style="font-family:sans-serif;min-width:180px;">
-          <div style="font-weight:700;color:#0F2942;">${escapeHtml(route.vehicleReg)} (${escapeHtml(route.routeCode)})</div>
-          <div style="font-size:11px;color:#475569;margin-top:2px;">Driver: ${escapeHtml(route.driverName)}</div>
-          <div style="font-size:11px;color:#00684A;font-weight:600;margin-top:4px;">Speed: ${route.speedKmh} km/h · Ping: ${escapeHtml(route.lastPingIst)}</div>
-        </div>`
-      );
+        truckMarker.bindPopup(
+          `<div style="font-family:sans-serif;min-width:180px;">
+            <div style="font-weight:700;color:#0F2942;">${escapeHtml(route.vehicleReg)} (${escapeHtml(route.routeCode)})</div>
+            <div style="font-size:11px;color:#475569;margin-top:2px;">Driver: ${escapeHtml(route.driverName)}</div>
+            <div style="font-size:11px;color:#00684A;font-weight:600;margin-top:4px;">Last GPS fix: ${escapeHtml(route.lastPingIst)}</div>
+          </div>`
+        );
+      }
     }
 
     // 2. Citizen / User Live GPS Pin

@@ -5,8 +5,7 @@ import { authenticate, requireRole } from '../middlewares/auth.middleware';
 import { validate } from '../middlewares/validate.middleware';
 import { asyncHandler } from '../utils/pagination';
 import { complaintIdParamsSchema } from '../validators/complaint.validator';
-import { driverEvidenceSchema, reasonRequiredSchema } from '../validators/operations.validator';
-import { scanQrSchema } from '../validators/route.validator';
+import { driverEvidenceSchema, reasonRequiredSchema, taskCheckInSchema } from '../validators/operations.validator';
 
 export const driverRoutes = Router();
 
@@ -16,7 +15,7 @@ driverRoutes.get('/tasks', asyncHandler(driverController.listTasks));
 
 driverRoutes.post(
   '/tasks/:id/start',
-  validate({ params: complaintIdParamsSchema }),
+  validate({ params: complaintIdParamsSchema, body: taskCheckInSchema }),
   asyncHandler(driverController.startTask)
 );
 
@@ -34,6 +33,6 @@ driverRoutes.post(
 
 driverRoutes.post(
   '/routes/scan-qr',
-  validate({ body: scanQrSchema }),
+  validate({ body: taskCheckInSchema }),
   asyncHandler(routeController.scanQr)
 );

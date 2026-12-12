@@ -9,7 +9,6 @@ export const CitizenDashboardScreen: React.FC = () => {
     complaints,
     schedules,
     vehicleRoutes,
-    pinnedStopsByRoute,
     notifications,
     markNotificationRead,
     eventRequests,
@@ -38,11 +37,7 @@ export const CitizenDashboardScreen: React.FC = () => {
   const latestNearbyAlert = notifications.find(
     (n) => n.recipientRole === 'CITIZEN' && n.category === 'VEHICLE_NEARBY' && !n.read
   );
-  const pinnedStopId = liveRoute
-    ? pinnedStopsByRoute[liveRoute.id] || liveRoute.stops[3]?.id
-    : undefined;
-  const pinnedIdx = liveRoute ? liveRoute.stops.findIndex((s) => s.id === pinnedStopId) : -1;
-  const stopsAway = liveRoute && pinnedIdx >= 0 ? pinnedIdx - liveRoute.currentStopIndex : -1;
+
 
   return (
     <MobilePortalShell
@@ -52,11 +47,11 @@ export const CitizenDashboardScreen: React.FC = () => {
       activeTab="dashboard"
     >
       {/* Real-Time Vehicle Proximity Alert */}
-      {(latestNearbyAlert || stopsAway === 0 || stopsAway === 1) && (
+      {latestNearbyAlert && (
         <section
           role="status"
           className={`rounded border p-3.5 flex items-start justify-between gap-3 shadow-sm ${
-            stopsAway === 0 || latestNearbyAlert?.severity === 'success'
+            latestNearbyAlert.severity === 'success'
               ? 'bg-success-container border-success/40 text-on-success-container'
               : 'bg-warning-container border-warning/40 text-on-warning-container'
           }`}
@@ -67,12 +62,10 @@ export const CitizenDashboardScreen: React.FC = () => {
             </span>
             <div className="min-w-0">
               <p className="font-title text-title-sm">
-                {latestNearbyAlert?.title ||
-                  (stopsAway === 0 ? t('vanAtStop') : t('vanOneStopAway'))}
+                {latestNearbyAlert.title}
               </p>
               <p className="text-body-sm mt-0.5">
-                {latestNearbyAlert?.message ||
-                  `${liveRoute?.vehicleReg} (${liveRoute?.routeCode}) — ${liveRoute?.stops[pinnedIdx]?.stopName}.`}
+                {latestNearbyAlert.message}
               </p>
               <div className="flex items-center gap-3 mt-2">
                 <button
@@ -211,7 +204,7 @@ export const CitizenDashboardScreen: React.FC = () => {
                 </div>
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
                   <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" aria-hidden="true" />
-                  <span>{t('live')}</span>
+                  <span>Schedule</span>
                 </span>
               </div>
               <div className="rounded bg-light-surface-container-low p-3 flex items-center justify-between gap-3">
@@ -219,18 +212,13 @@ export const CitizenDashboardScreen: React.FC = () => {
                   <p className="font-label text-label-md text-navy">{primarySchedule.wardArea}</p>
                   <p className="text-body-sm text-light-on-surface-variant">
                     {liveRoute
-                      ? `${t('atPrefix')} ${liveRoute.stops[liveRoute.currentStopIndex]?.stopName} · ${primarySchedule.vehicle}`
+                      ? `${primarySchedule.vehicle} · Open Track Van for GPS status`
                       : `${primarySchedule.frequency} · ${primarySchedule.vehicle}`}
                   </p>
                 </div>
                 <div className="text-right">
                   <p className="font-mono text-mono-md text-light-primary font-semibold tabular-nums">
                     {primarySchedule.windowIst}
-                  </p>
-                  <p className="text-body-sm text-success font-medium tabular-nums">
-                    {liveRoute && liveRoute.currentStopIndex < liveRoute.stops.length - 1
-                      ? `${t('etaMinPrefix')} ${liveRoute.etaMinutesToNext} ${t('minUnit')}`
-                      : t('istMorning')}
                   </p>
                 </div>
               </div>

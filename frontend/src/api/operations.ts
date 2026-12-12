@@ -8,6 +8,11 @@ export interface QueueResult {
   meta: { total: number; page: number; limit: number; totalPages: number };
 }
 
+export async function createCheckInTagApi(id: string, latitude: number, longitude: number): Promise<string> {
+  const { data } = await api.post(`/operations/complaints/${id}/check-in-tag`, { latitude, longitude });
+  return data.data.qrCode;
+}
+
 export async function getQueueApi(params?: {
   status?: string;
   ward?: string;

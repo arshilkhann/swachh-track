@@ -181,6 +181,7 @@ export interface ScheduledVehicleRoute {
   speedKmh: number;
   lastPingIst: string;
   liveGpsActive?: boolean;
+  gpsReportedAt?: string | null;
   stops: VehicleRouteStop[];
 }
 

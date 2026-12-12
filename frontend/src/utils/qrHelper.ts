@@ -16,6 +16,7 @@ export async function generateStopQrDataUrl(qrStopCode: string): Promise<string>
 export function extractQrStopCode(rawPayload: string): string {
   const trimmed = rawPayload.trim();
   if (!trimmed) return '';
+  if (trimmed.startsWith('SWACHH-TASK:')) return trimmed;
 
   // Support JSON QR payloads if encoded externally
   if (trimmed.startsWith('{') && trimmed.endsWith('}')) {

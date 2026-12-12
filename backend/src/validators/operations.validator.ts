@@ -68,6 +68,16 @@ export const verifyComplaintSchema = z
   })
   .strict();
 
+export const taskTagSchema = z.object({
+  latitude: z.number().finite().min(-90).max(90),
+  longitude: z.number().finite().min(-180).max(180),
+}).strict();
+
+export const taskCheckInSchema = taskTagSchema.extend({
+  qrCode: z.string().trim().min(1).max(160),
+  accuracy: z.number().finite().positive().max(100, 'Location accuracy must be within 100 metres'),
+}).strict();
+
 export const driverEvidenceSchema = z
   .object({
     evidenceId: z.string().uuid(),

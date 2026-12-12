@@ -3,6 +3,12 @@ import { Request, Response } from 'express';
 import { operationsService } from '../services/operations.service';
 
 export const operationsController = {
+  async createCheckInTag(req: Request, res: Response): Promise<void> {
+    const qrCode = await operationsService.createCheckInTag(req.auth!, String(req.params.id), req.body);
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ success: true, data: { qrCode } });
+  },
+
   async getQueue(req: Request, res: Response): Promise<void> {
     const result = await operationsService.getQueue(req.auth!, {
       status: req.query.status as ComplaintStatus | 'ALL' | 'ALL_ACTIVE' | undefined,

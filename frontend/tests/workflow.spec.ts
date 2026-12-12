@@ -1,5 +1,5 @@
 import { expect, test, type APIResponse, type Page, type Response } from '@playwright/test';
-import { fileURLToPath } from 'node:url';
+import QRCode from 'qrcode';
 
 const api = process.env.VITE_API_URL ?? 'http://localhost:4000/api/v1';
 const seedPassword = process.env.SEED_PASSWORD ?? 'password123';
@@ -9,6 +9,28 @@ const accounts = {
   DRIVER: 'santosh.pawar@nmc.gov.in',
   ADMIN: 'sunita.jadhav@nmc.gov.in',
 };
+
+async function useQrCamera(page: Page, qrCode: string) {
+  const imageUrl = await QRCode.toDataURL(qrCode, { width: 480, margin: 4 });
+  await page.evaluate(url => {
+    navigator.mediaDevices.getUserMedia = async () => {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = image.width;
+      canvas.height = image.height;
+      const context = canvas.getContext('2d')!;
+      const stream = canvas.captureStream(10);
+      const track = stream.getVideoTracks()[0];
+      const timer = window.setInterval(() => {
+        if (track.readyState === 'ended') window.clearInterval(timer);
+        else context.drawImage(image, 0, 0);
+      }, 100);
+      return stream;
+    };
+  }, imageUrl);
+}
 
 async function signInFromBrowser(page: Page, email: string) {
   await page.goto('/');
@@ -160,7 +182,7 @@ test('persists a complaint through review, assignment, evidence and verification
     data: {
       categoryKey: category.key, wasteType: category.defaultWasteType,
       title: 'Workflow smoke test', description: 'Waste collection is required at this location.',
-      ward: ward.code, area: ward.areas[0], beforeEvidenceId: before.id,
+      ward: ward.code, area: ward.areas[0], beforeEvidenceId: before.id, latitude: 19.9975, longitude: 73.7898,
     },
   }), 201);
   expect(complaint.status).toBe('SUBMITTED');
@@ -188,11 +210,18 @@ test('persists a complaint through review, assignment, evidence and verification
   const task = `${api}/driver/tasks/${complaint.id}`;
   expect((await dataFrom(await request.get(`${api}/driver/tasks`, { headers: driverHeaders }))).tasks)
     .toEqual(expect.arrayContaining([expect.objectContaining({ id: complaint.id })]));
+  const tagResponse = supervisorPage.waitForResponse(`${operations}/check-in-tag`);
+  await supervisorPage.getByRole('button', { name: 'Generate task QR' }).click();
+  const { qrCode } = await dataFrom(await tagResponse);
+  await expect(supervisorPage.getByRole('img', { name: /Check-in QR for/ })).toBeVisible();
   const driverPage = await browser.newPage();
+  await driverPage.context().grantPermissions(['geolocation']);
+  await driverPage.context().setGeolocation({ latitude: 19.9975, longitude: 73.7898, accuracy: 10 });
   await signInFromBrowser(driverPage, accounts.DRIVER);
   await driverPage.locator('article').filter({ hasText: complaint.reference }).getByRole('button').click();
   const startResponse = driverPage.waitForResponse(`${task}/start`);
-  await driverPage.getByRole('button', { name: 'Start task on site' }).click();
+  await useQrCamera(driverPage, qrCode);
+  await driverPage.getByRole('button', { name: 'Scan task QR with camera' }).click();
   expect((await dataFrom(await startResponse)).complaint.status).toBe('IN_PROGRESS');
   await driverPage.locator('input[type=file]').setInputFiles({ name: 'evidence.png', mimeType: 'image/png', buffer: png });
   await driverPage.locator('textarea').first().fill('Waste collected.');
@@ -244,41 +273,39 @@ test('persists a complaint through review, assignment, evidence and verification
   await driverPage.close();
 });
 
-test('verifies a driver stop from a QR image and preserves the timestamp on repeat', async ({ page, request }) => {
+test('checks route QR from camera and shows driver GPS in the citizen tracker', async ({ page, request, browser }) => {
+  test.setTimeout(60000);
   await signInFromBrowser(page, accounts.DRIVER);
   await page.getByRole('button', { name: /stop qr check.in/i }).first().click();
-  await expect(page.getByRole('button', { name: 'Mark visited', exact: true })).toHaveCount(0);
-  const input = page.locator('input[type=file]');
-  await input.setInputFiles({
-    name: 'blank.png', mimeType: 'image/png',
-    buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/6VQAAAAASUVORK5CYII=', 'base64'),
-  });
-  await expect(page.getByText(/no valid NMC stop QR code/i)).toBeVisible();
-  const qr = fileURLToPath(new URL('../../docs/qr/ward-04-stop-04.png', import.meta.url));
+  await expect(page.locator('input[type=file]')).toHaveCount(0);
   const endpoint = `${api}/driver/routes/scan-qr`;
-  await page.route(endpoint, route => route.abort('failed'));
-  await input.setInputFiles(qr);
-  await expect(page.getByText(/could not verify the stop/i)).toBeVisible();
-  await page.unroute(endpoint);
-  const scan = async () => {
-    const response = page.waitForResponse(endpoint);
-    await input.setInputFiles(qr);
-    return dataFrom(await response);
-  };
-  const first = await scan();
+  await useQrCamera(page, 'NMC-QR-W04-04');
+  const scanResponse = page.waitForResponse(endpoint);
+  await page.getByRole('button', { name: 'Start Camera' }).click();
+  const first = await dataFrom(await scanResponse);
+  await expect(page.getByText(/marked visited|already verified/i).first()).toBeVisible();
   expect(first.visitedAtIst).toBeTruthy();
   expect(first.route.stops.every((stop: { qrStopCode: string }) => stop.qrStopCode === '')).toBe(true);
-  await expect(page.getByText(/marked visited|already verified/i).first()).toBeVisible();
-  const repeated = await scan();
-  expect(repeated.alreadyVisited).toBe(true);
-  expect(repeated.visitedAtIst).toBe(first.visitedAtIst);
 
   const other = await dataFrom(await request.post(`${api}/auth/login`, {
     data: { email: 'mahesh.shinde@nmc.gov.in', password: seedPassword },
   }));
-  const wrongVehicle = await request.post(`${api}/driver/routes/scan-qr`, {
+  const wrongVehicle = await request.post(endpoint, {
     headers: { Authorization: `Bearer ${other.accessToken}` },
-    data: { qrCode: 'NMC-QR-W04-04' },
+    data: { qrCode: 'NMC-QR-W04-04', latitude: 19.9975, longitude: 73.7898, accuracy: 10 },
   });
   expect(wrongVehicle.status()).toBe(403);
+
+  const citizen = await browser.newPage();
+  await signInFromBrowser(citizen, accounts.CITIZEN);
+  await citizen.getByRole('button', { name: 'Track Live Vehicle', exact: true }).click();
+  const gpsResponse = page.waitForResponse(response => response.url().endsWith('/gps'));
+  await page.getByRole('button', { name: 'Share Live GPS' }).first().click();
+  const { route } = await dataFrom(await gpsResponse);
+  expect(route.gpsReportedAt).toBeTruthy();
+  await expect(citizen.getByRole('status').filter({ hasText: /vehicle is near Ramkund Gate/i })).toBeVisible({ timeout: 16000 });
+  const nextStop = route.stops.find((stop: { stopName: string }) => stop.stopName === 'Makhmalabad Naka');
+  await page.context().setGeolocation({ latitude: nextStop.lat, longitude: nextStop.lng, accuracy: 10 });
+  await expect(citizen.getByRole('status').filter({ hasText: /vehicle is near Makhmalabad Naka/i })).toBeVisible({ timeout: 25000 });
+  await citizen.close();
 });

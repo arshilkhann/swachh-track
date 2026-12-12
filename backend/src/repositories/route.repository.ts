@@ -63,6 +63,7 @@ export const routeRepository = {
       currentLng?: number;
       etaMinutesToNext?: number;
       liveGpsActive?: boolean;
+      gpsReportedAt?: Date;
       lastPingIst?: string;
     }
   ) {

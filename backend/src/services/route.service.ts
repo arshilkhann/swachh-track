@@ -4,18 +4,7 @@ import { AuthContext } from '../middlewares/auth.middleware';
 import { auditRepository } from '../repositories/audit.repository';
 import { routeRepository } from '../repositories/route.repository';
 import { BadRequestError, ForbiddenError, NotFoundError } from '../utils/errors';
-import { notificationService } from './notification.service';
-
-function haversineDistanceKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
-  const toRad = (deg: number) => (deg * Math.PI) / 180;
-  const R = 6371;
-  const dLat = toRad(lat2 - lat1);
-  const dLon = toRad(lon2 - lon1);
-  const a =
-    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
-  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
+import { CHECK_IN_RADIUS_METRES, distanceMetres } from '../utils/checkIn';
 
 function publicRoute<T extends { stops: Array<{ qrStopCode: string }> }>(route: T) {
   return { ...route, stops: route.stops.map(stop => ({ ...stop, qrStopCode: '' })) };
@@ -42,38 +31,14 @@ export const routeService = {
   },
 
   async pinStop(auth: AuthContext, routeId: string, stopId: string) {
-    const route = await runWithTenant(auth.tenantId, async (tx) => {
+    await runWithTenant(auth.tenantId, async (tx) => {
       const r = await routeRepository.findRouteById(tx, auth.tenantId, routeId);
       if (!r) throw new NotFoundError('Route not found');
       const stop = r.stops.find((s) => s.id === stopId);
       if (!stop) throw new BadRequestError('Stop does not belong to this route');
 
       await routeRepository.upsertPinnedStop(tx, auth.tenantId, auth.userId, routeId, stopId);
-      return { route: r, stop };
     });
-
-    const stopIdx = route.route.stops.findIndex((s) => s.id === stopId);
-    const stopsAway = stopIdx - route.route.currentStopIndex;
-    if (stopsAway === 1 || stopsAway === 0) {
-      await notificationService.emitSafe({
-        tenantId: auth.tenantId,
-        recipientRole: 'CITIZEN',
-        recipientUserId: auth.userId,
-        title:
-          stopsAway === 0
-            ? `Collection Vehicle at ${route.stop.stopName}!`
-            : `Collection Van Approaching ${route.stop.stopName}`,
-        message:
-          stopsAway === 0
-            ? `${route.route.vehicleReg} (${route.route.routeCode}) is currently serving your pinned stop.`
-            : `${route.route.vehicleReg} (${route.route.routeCode}) is 1 stop away from your pinned stop (ETA ${route.route.etaMinutesToNext} min).`,
-        severity: stopsAway === 0 ? 'success' : 'warning',
-        category: 'VEHICLE_NEARBY',
-        actionRoute: 'citizen-track',
-        actionLabel: 'Track Live Van',
-        relatedEntityId: route.route.id,
-      });
-    }
 
     return { routeId, stopId };
   },
@@ -89,7 +54,7 @@ export const routeService = {
       let closestIdx = route.currentStopIndex;
       let minDist = Infinity;
       route.stops.forEach((st, idx) => {
-        const dist = haversineDistanceKm(lat, lng, st.lat, st.lng);
+        const dist = distanceMetres(lat, lng, st.lat, st.lng);
         if (dist < minDist) {
           minDist = dist;
           closestIdx = idx;
@@ -97,7 +62,7 @@ export const routeService = {
       });
 
       const maxIdx = route.stops.length - 1;
-      const nextIdx = minDist <= 0.45 ? closestIdx : route.currentStopIndex;
+      const nextIdx = minDist <= 100 ? closestIdx : route.currentStopIndex;
       const etaMinutes = nextIdx >= maxIdx ? 0 : Math.max(2, (maxIdx - nextIdx) * 3);
 
       const updated = await routeRepository.updateRouteProgress(tx, auth.tenantId, routeId, {
@@ -106,14 +71,15 @@ export const routeService = {
         currentStopIndex: nextIdx,
         etaMinutesToNext: etaMinutes,
         liveGpsActive: true,
+        gpsReportedAt: new Date(),
         lastPingIst: formatIstTimeOnly(),
       });
       return updated && publicRoute(updated);
     });
   },
 
-  async scanStopQr(auth: AuthContext, rawQrCode: string, requestId?: string) {
-    const normalized = rawQrCode.trim().toUpperCase();
+  async scanStopQr(auth: AuthContext, checkIn: { qrCode: string; latitude: number; longitude: number }, requestId?: string) {
+    const normalized = checkIn.qrCode.trim().toUpperCase();
     if (!/^NMC-QR-[A-Z0-9-]+$/.test(normalized)) {
       throw new BadRequestError('Scan a valid NMC stop QR tag');
     }
@@ -126,6 +92,9 @@ export const routeService = {
 
       if (stop.route.vehicleReg !== auth.vehicleNumber) {
         throw new ForbiddenError('This stop is assigned to a different vehicle');
+      }
+      if (distanceMetres(stop.lat, stop.lng, checkIn.latitude, checkIn.longitude) > CHECK_IN_RADIUS_METRES) {
+        throw new BadRequestError('Move within 150 metres of the route stop and scan again');
       }
       const visitedAtIst = formatIstTimeOnly();
       const recorded = await routeRepository.markStopVisited(
@@ -158,10 +127,7 @@ export const routeService = {
         stop.routeId,
         {
           currentStopIndex: nextIdx,
-          currentLat: stop.lat,
-          currentLng: stop.lng,
           etaMinutesToNext: etaMinutes,
-          lastPingIst: visitedAtIst,
         }
       );
 

@@ -789,21 +789,39 @@ describe('Swachh Track API End-to-End Security & Workflow Suite', () => {
       })
       .expect(200);
 
+    const coordinates = { latitude: 19.9975, longitude: 73.7898 };
+    const tag = await request(app)
+      .post(`/api/v1/operations/complaints/${complaintId}/check-in-tag`)
+      .set('Authorization', `Bearer ${supervisor}`)
+      .send(coordinates)
+      .expect(200);
+    const checkIn = { ...coordinates, accuracy: 10, qrCode: tag.body.data.qrCode };
+
+    await request(app).post(`/api/v1/driver/tasks/${complaintId}/start`)
+      .set('Authorization', `Bearer ${driverA}`).expect(400);
+    await request(app).post(`/api/v1/driver/tasks/${complaintId}/start`)
+      .set('Authorization', `Bearer ${driverA}`).send({ ...checkIn, qrCode: 'NMC-QR-W04-04' }).expect(400);
+    await request(app).post(`/api/v1/driver/tasks/${complaintId}/start`)
+      .set('Authorization', `Bearer ${driverA}`).send({ ...checkIn, latitude: 20.2 }).expect(400);
+
     // Driver B cannot access or start Driver A's task
     await request(app)
       .post(`/api/v1/driver/tasks/${complaintId}/start`)
       .set('Authorization', `Bearer ${driverB}`)
+      .send(checkIn)
       .expect(404);
 
     // Driver A starts task (idempotent on duplicate start)
     await request(app)
       .post(`/api/v1/driver/tasks/${complaintId}/start`)
       .set('Authorization', `Bearer ${driverA}`)
+      .send(checkIn)
       .expect(200);
     const historyCountBeforeDup = storeHolder.store.history.length;
     await request(app)
       .post(`/api/v1/driver/tasks/${complaintId}/start`)
       .set('Authorization', `Bearer ${driverA}`)
+      .send(checkIn)
       .expect(200);
     expect(storeHolder.store.history.length).toBe(historyCountBeforeDup);
 
@@ -970,9 +988,16 @@ describe('Swachh Track API End-to-End Security & Workflow Suite', () => {
       })
       .expect(200);
 
+    const coordinates = { latitude: 19.9975, longitude: 73.7898 };
+    const tag = await request(app)
+      .post(`/api/v1/operations/complaints/${cmpId}/check-in-tag`)
+      .set('Authorization', `Bearer ${supervisor}`)
+      .send(coordinates)
+      .expect(200);
     await request(app)
       .post(`/api/v1/driver/tasks/${cmpId}/start`)
       .set('Authorization', `Bearer ${driverA}`)
+      .send({ ...coordinates, accuracy: 10, qrCode: tag.body.data.qrCode })
       .expect(200);
 
     await request(app)

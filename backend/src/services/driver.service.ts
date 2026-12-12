@@ -12,6 +12,7 @@ import {
 } from '../utils/errors';
 import { serializeComplaint } from '../utils/serializers';
 import { notificationService } from './notification.service';
+import { CHECK_IN_RADIUS_METRES, distanceMetres, verifyTaskTag } from '../utils/checkIn';
 
 export const driverService = {
   async listMyTasks(auth: AuthContext) {
@@ -21,14 +22,22 @@ export const driverService = {
     return tasks.map((c) => serializeComplaint(c, auth.role));
   },
 
-  async startTask(auth: AuthContext, complaintId: string, requestId?: string) {
+  async startTask(auth: AuthContext, complaintId: string, checkIn: {
+    qrCode: string; latitude: number; longitude: number; accuracy: number;
+  }, requestId?: string) {
     return runWithTenant(auth.tenantId, async (tx) => {
       const target = await complaintRepository.findById(tx, auth.tenantId, complaintId);
       if (!target || target.assignedDriverId !== auth.userId) {
         throw new NotFoundError('Assigned task not found');
       }
 
-      // FR-DRV-02: Duplicate start requests do not create duplicate history transitions
+      const stop = verifyTaskTag(target, checkIn.qrCode);
+      if (!stop) throw new BadRequestError('This QR does not belong to your assigned task');
+      if (distanceMetres(stop.latitude, stop.longitude, checkIn.latitude, checkIn.longitude) > CHECK_IN_RADIUS_METRES) {
+        throw new BadRequestError('Move within 150 metres of the task stop and scan again');
+      }
+
+      // Duplicate check-ins do not create duplicate history transitions.
       if (target.status === 'IN_PROGRESS') {
         return serializeComplaint(target, auth.role);
       }
@@ -60,7 +69,7 @@ export const driverService = {
         newStatus: 'IN_PROGRESS',
         statusLabel: 'IN_PROGRESS',
         tone: STATUS_TONE_MAP.IN_PROGRESS,
-        description: `Driver ${auth.name} checked in on site and started cleanup task.`,
+        description: `Driver ${auth.name} passed the task QR and location checks and started cleanup.`,
         actorId: auth.userId,
         actorName: auth.name,
         actorRole: auth.role,
@@ -72,7 +81,7 @@ export const driverService = {
         actorLabel: `${auth.name} (${auth.role})`,
         action: 'TASK_STARTED',
         targetEntity: target.reference,
-        summary: 'Driver checked in on site and started cleanup task.',
+        summary: `Driver passed the task QR and location checks (GPS accuracy ${Math.round(checkIn.accuracy)} m).`,
         requestId,
       });
 

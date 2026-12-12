@@ -1,3 +1,4 @@
+import { TaskQrCheckIn } from '../components/TaskQrCheckIn';
 import React, { useRef, useState } from 'react';
 import { MobilePortalShell } from '../components/MobilePortalShell';
 import { NashikMap } from '../components/NashikMap';
@@ -156,23 +157,10 @@ export const DriverTaskDetailScreen: React.FC = () => {
         )}
 
         {task.status === 'ASSIGNED' && (
-          <button
-            type="button"
-            onClick={async () => {
-              try {
-                await startDriverTask(task.id);
-                setToastMessage('Task marked IN_PROGRESS. Upload evidence once cleanup is complete.');
-              } catch {
-                setToastMessage('Failed to start task. Please try again.');
-              }
-            }}
-            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-warning text-on-warning font-label text-label-md"
-          >
-            <span className="material-symbols-outlined text-title-md" aria-hidden="true">
-              play_arrow
-            </span>
-            <span>{t('startTaskBtn')}</span>
-          </button>
+          <TaskQrCheckIn onCheckIn={async checkIn => {
+            await startDriverTask(task.id, checkIn);
+            setToastMessage('Task QR and location verified. Cleanup is now in progress.');
+          }} />
         )}
       </section>
 

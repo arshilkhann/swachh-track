@@ -23,7 +23,7 @@ export const routeController = {
   },
 
   async scanQr(req: Request, res: Response): Promise<void> {
-    const data = await routeService.scanStopQr(req.auth!, req.body.qrCode, req.requestId);
+    const data = await routeService.scanStopQr(req.auth!, req.body, req.requestId);
     res.status(200).json({ success: true, data });
   },
 };

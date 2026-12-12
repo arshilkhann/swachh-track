@@ -1,3 +1,5 @@
+import { createCheckInTagApi } from '../api/operations';
+import { generateStopQrDataUrl } from '../utils/qrHelper';
 import React, { useEffect, useState } from 'react';
 import { ResilientImage } from '../components/ResilientImage';
 import { StaffSidebarShell } from '../components/StaffSidebarShell';
@@ -34,6 +36,11 @@ export const SupervisorReviewScreen: React.FC = () => {
   const [vehicleId, setVehicleId] = useState<string>(
     vehicles.find((v) => v.registration === complaint?.assignedVehicle)?.id ?? activeVehicles[0]?.id ?? ''
   );
+  const [tag, setTag] = useState<{ taskId: string; url: string } | null>(null);
+  const [tagLat, setTagLat] = useState('');
+  const [tagLng, setTagLng] = useState('');
+  const [tagError, setTagError] = useState('');
+  const [tagLoading, setTagLoading] = useState(false);
   const [internalNote, setInternalNote] = useState('');
   const [reassignmentReason, setReassignmentReason] = useState('');
   const [isReviewing, setIsReviewing] = useState(false);
@@ -49,6 +56,10 @@ export const SupervisorReviewScreen: React.FC = () => {
       setPriority(complaint.priority);
       setDriverId(complaint.assignedDriverId || activeDrivers[0]?.id || '');
       setVehicleId(vehicles.find((v) => v.registration === complaint.assignedVehicle)?.id ?? activeVehicles[0]?.id ?? '');
+      setTag(null);
+      setTagError('');
+      setTagLat(complaint.latitude ?? '');
+      setTagLng(complaint.longitude ?? '');
       setInternalNote(complaint.internalNotes ?? '');
       setReassignmentReason('');
       setAssignmentError(false);
@@ -67,6 +78,20 @@ export const SupervisorReviewScreen: React.FC = () => {
   const canReview = complaint.status === 'SUBMITTED' || complaint.status === 'UNDER_REVIEW';
   const isReassignment = complaint.status === 'ASSIGNED' || complaint.status === 'IN_PROGRESS';
   const busy = isReviewing || isAssigning || isRejecting;
+
+  const createTag = async () => {
+    setTagLoading(true);
+    setTagError('');
+    try {
+      const code = await createCheckInTagApi(complaint.id, Number(tagLat), Number(tagLng));
+      setTag({ taskId: complaint.id, url: await generateStopQrDataUrl(code) });
+    } catch (error: unknown) {
+      setTagError((error as { response?: { data?: { message?: string } } }).response?.data?.message
+        ?? 'Could not generate the task QR.');
+    } finally {
+      setTagLoading(false);
+    }
+  };
 
   const handleReview = async () => {
     setIsReviewing(true);
@@ -98,6 +123,7 @@ export const SupervisorReviewScreen: React.FC = () => {
     try {
       const selectedVehicle = vehicles.find((v) => v.id === vehicleId);
       await assignComplaint(complaint.id, { priority, driverId, vehicleId, reason: reassignmentReason.trim() || undefined });
+      setTag(null);
       setAssignMessage(
         `Assigned to ${selectedDriver.name} (${selectedVehicle?.registration ?? vehicleId}). Status updated to ASSIGNED.`
       );
@@ -305,6 +331,26 @@ export const SupervisorReviewScreen: React.FC = () => {
               {isAssigning ? 'Assigning…' : t('btn_confirm')}
             </button>
           </div>
+
+          {complaint.status === 'ASSIGNED' && (
+            <section className="rounded border border-light-outline-variant bg-light-surface-container-lowest p-5">
+              <h2 className="font-title">Task check-in QR</h2>
+              <p>Confirm the stop coordinates, then download and post this tag at the cleanup site.</p>
+              <div className="my-2 flex flex-wrap gap-2">
+                <label>Stop latitude <input type="number" step="any" value={tagLat} onChange={event => { setTag(null); setTagLat(event.target.value); }} /></label>
+                <label>Stop longitude <input type="number" step="any" value={tagLng} onChange={event => { setTag(null); setTagLng(event.target.value); }} /></label>
+              </div>
+              <button type="button" disabled={tagLoading || !tagLat.trim() || !tagLng.trim()} onClick={() => void createTag()}
+                className="rounded bg-light-primary px-4 py-2 text-light-on-primary disabled:opacity-50">Generate task QR</button>
+              {tagError && <p role="alert">{tagError}</p>}
+              {tag?.taskId === complaint.id && (
+                <div className="mt-2">
+                  <img src={tag.url} alt={`Check-in QR for ${complaint.reference}`} width={240} height={240} />
+                  <a href={tag.url} download={`${complaint.reference}-check-in.png`}>Download task QR</a>
+                </div>
+              )}
+            </section>
+          )}
 
           {/* Controlled Rejection Panel */}
           <div className="rounded bg-light-surface-container-lowest border border-light-outline-variant p-5 flex flex-col gap-3">

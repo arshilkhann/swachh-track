@@ -447,6 +447,7 @@ model VehicleRoute {
   delayMinutes     Int      @default(0) @map("delay_minutes")
   speedKmh         Int      @default(20) @map("speed_kmh")
   liveGpsActive    Boolean  @default(false) @map("live_gps_active")
+  gpsReportedAt    DateTime? @map("gps_reported_at")
   lastPingIst      String   @map("last_ping_ist")
   updatedAt        DateTime @updatedAt @map("updated_at")
 

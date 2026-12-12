@@ -35,6 +35,7 @@ export interface ApiRoute {
   delayMinutes: number;
   speedKmh: number;
   liveGpsActive: boolean;
+  gpsReportedAt?: string | null;
   lastPingIst: string;
   stops: ApiStop[];
 }
@@ -75,14 +76,22 @@ export function mapRoute(r: ApiRoute): ScheduledVehicleRoute {
     delayMinutes: r.delayMinutes,
     speedKmh: r.speedKmh,
     liveGpsActive: r.liveGpsActive,
+    gpsReportedAt: r.gpsReportedAt,
     lastPingIst: r.lastPingIst,
     stops: (r.stops ?? []).sort((a, b) => a.stopOrder - b.stopOrder).map(mapStop),
   };
 }
 
 export async function listRoutesApi(): Promise<ScheduledVehicleRoute[]> {
+  return (await getRouteSnapshot()).routes;
+}
+
+export async function getRouteSnapshot() {
   const { data } = await api.get('/routes');
-  return (data.data.routes as ApiRoute[]).map(mapRoute);
+  return {
+    routes: (data.data.routes as ApiRoute[]).map(mapRoute),
+    pinnedStopsByRoute: data.data.pinnedStopsByRoute as Record<string, string>,
+  };
 }
 
 export async function pinStopApi(routeId: string, stopId: string): Promise<void> {
@@ -93,6 +102,7 @@ export async function updateGpsApi(
   routeId: string,
   lat: number,
   lng: number
-): Promise<void> {
-  await api.post(`/routes/${routeId}/gps`, { lat, lng });
+): Promise<ScheduledVehicleRoute> {
+  const { data } = await api.post(`/routes/${routeId}/gps`, { lat, lng });
+  return mapRoute(data.data.route);
 }

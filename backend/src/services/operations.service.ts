@@ -15,8 +15,20 @@ import {
 import { buildPaginationMeta, parsePagination } from '../utils/pagination';
 import { serializeComplaint } from '../utils/serializers';
 import { notificationService } from './notification.service';
+import { createTaskTag } from '../utils/checkIn';
 
 export const operationsService = {
+  async createCheckInTag(auth: AuthContext, id: string, location: { latitude: number; longitude: number }) {
+    return runWithTenant(auth.tenantId, async tx => {
+      const task = await complaintRepository.findById(tx, auth.tenantId, id);
+      if (!task) throw new NotFoundError('Complaint not found');
+      if (!task.assignedDriverId || task.status !== 'ASSIGNED') {
+        throw new UnprocessableError('Assign the task to a driver before creating its QR tag');
+      }
+      return createTaskTag(task, location.latitude, location.longitude);
+    });
+  },
+
   async getQueue(
     auth: AuthContext,
     query: {

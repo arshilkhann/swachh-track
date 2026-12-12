@@ -9,12 +9,19 @@ import {
   queueQuerySchema,
   reasonRequiredSchema,
   reviewComplaintSchema,
+  taskTagSchema,
   verifyComplaintSchema,
 } from '../validators/operations.validator';
 
 export const operationsRoutes = Router();
 
 operationsRoutes.use(authenticate, requireRole('SUPERVISOR', 'ADMIN'));
+
+operationsRoutes.post(
+  '/complaints/:id/check-in-tag',
+  validate({ params: complaintIdParamsSchema, body: taskTagSchema }),
+  asyncHandler(operationsController.createCheckInTag)
+);
 
 operationsRoutes.get(
   '/queue',
