@@ -1,6 +1,8 @@
 import request from 'supertest';
+import { Prisma } from '@prisma/client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createInMemoryStore } from '../fixtures/inMemoryDb';
+import { tenantRepository } from '../../src/repositories/tenant.repository';
 
 const storeHolder: { store: ReturnType<typeof createInMemoryStore> } = {
   store: createInMemoryStore(),
@@ -544,6 +546,18 @@ async function loginAs(email: string, tenantSlug?: string) {
 describe('Swachh Track API End-to-End Security & Workflow Suite', () => {
   beforeEach(() => {
     storeHolder.store = createInMemoryStore();
+  });
+
+  it('returns a service error instead of a demo session when PostgreSQL fails', async () => {
+    vi.mocked(tenantRepository.findActiveBySlug).mockRejectedValueOnce(
+      new Prisma.PrismaClientInitializationError('Database unavailable', 'test', 'P1001')
+    );
+    const response = await request(app)
+      .post('/api/v1/auth/login')
+      .send({ email: 'priya@nashik.example', password: 'password123' });
+    expect(response.status).toBe(503);
+    expect(response.body).toMatchObject({ success: false, code: 'DATABASE_UNAVAILABLE' });
+    expect(response.body.data).toBeUndefined();
   });
 
   it('returns health status and correlation Request-Id header', async () => {

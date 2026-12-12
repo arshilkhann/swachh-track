@@ -382,6 +382,13 @@ model Assignment {
   @@map("assignments")
 }
 
+model EvidenceBlob {
+  storageKey String @id @map("storage_key")
+  bytes      Bytes
+
+  @@map("evidence_blobs")
+}
+
 model EvidenceAttachment {
   id           String       @id @default(uuid())
   tenantId     String       @map("tenant_id")

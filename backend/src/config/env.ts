@@ -19,6 +19,9 @@ const envSchema = z.object({
   JWT_REFRESH_EXPIRES_DAYS: z.coerce.number().int().positive().default(7),
   BCRYPT_ROUNDS: z.coerce.number().int().min(4).max(14).default(12),
   CORS_ORIGINS: z.string().default('http://localhost:3000,http://127.0.0.1:3000'),
+  FRONTEND_URL: z.string().url().optional(),
+  TRUST_PROXY_HOPS: z.coerce.number().int().nonnegative().default(0),
+  UPLOAD_STORAGE: z.enum(['local', 'database']).default('local'),
   UPLOAD_STORAGE_DIR: z.string().default('./storage/evidence'),
   MAX_UPLOAD_BYTES: z.coerce.number().int().positive().default(5 * 1024 * 1024),
   DEFAULT_TENANT_SLUG: z.string().min(2).default('nmc-nashik'),
@@ -51,7 +54,7 @@ if (envData.NODE_ENV === 'production') {
 
 export const env = {
   ...envData,
-  corsOriginList: envData.CORS_ORIGINS.split(',')
+  corsOriginList: (envData.FRONTEND_URL ? new URL(envData.FRONTEND_URL).origin : envData.CORS_ORIGINS).split(',')
     .map((o) => o.trim())
     .filter(Boolean),
   resolvedStorageDir: path.resolve(process.cwd(), envData.UPLOAD_STORAGE_DIR),

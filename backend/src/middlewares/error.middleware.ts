@@ -64,6 +64,21 @@ export function errorHandler(
     return;
   }
 
+  if (
+    err instanceof Prisma.PrismaClientInitializationError ||
+    (err instanceof Prisma.PrismaClientKnownRequestError &&
+      ['P1000', 'P1001', 'P1002', 'P1017', 'P2024'].includes(err.code))
+  ) {
+    logger.error('database_unavailable', { requestId, code: 'DATABASE_UNAVAILABLE' });
+    res.status(503).json({
+      success: false,
+      message: 'The database is temporarily unavailable. Please try again.',
+      code: 'DATABASE_UNAVAILABLE',
+      requestId,
+    });
+    return;
+  }
+
   if (err instanceof Prisma.PrismaClientKnownRequestError) {
     if (err.code === 'P2002') {
       res.status(409).json({

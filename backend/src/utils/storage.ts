@@ -2,6 +2,7 @@ import fs from 'fs/promises';
 import path from 'path';
 import crypto from 'crypto';
 import { env } from '../config/env';
+import { prisma } from '../config/database';
 import { extensionForMime } from './fileValidation';
 
 export interface StorageProvider {
@@ -44,4 +45,30 @@ class LocalPrivateStorageProvider implements StorageProvider {
   }
 }
 
-export const storageProvider: StorageProvider = new LocalPrivateStorageProvider();
+const localStorage = new LocalPrivateStorageProvider();
+const databasePrefix = 'db:';
+
+const databaseStorage: StorageProvider = {
+  async save({ buffer }) {
+    const storageKey = `${databasePrefix}${crypto.randomUUID()}`;
+    await prisma.evidenceBlob.create({ data: { storageKey, bytes: new Uint8Array(buffer) } });
+    return storageKey;
+  },
+  async read(storageKey) {
+    const record = await prisma.evidenceBlob.findUniqueOrThrow({ where: { storageKey } });
+    return Buffer.from(record.bytes);
+  },
+  async remove(storageKey) {
+    await prisma.evidenceBlob.deleteMany({ where: { storageKey } });
+  },
+};
+
+function providerForKey(storageKey: string): StorageProvider {
+  return storageKey.startsWith(databasePrefix) ? databaseStorage : localStorage;
+}
+
+export const storageProvider: StorageProvider = {
+  save: params => (env.UPLOAD_STORAGE === 'database' ? databaseStorage : localStorage).save(params),
+  read: key => providerForKey(key).read(key),
+  remove: key => providerForKey(key).remove(key),
+};

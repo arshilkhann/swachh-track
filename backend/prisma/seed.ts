@@ -9,7 +9,9 @@ const prisma = new PrismaClient();
 
 async function main() {
   const bcryptRounds = Number(process.env.BCRYPT_ROUNDS || 10);
-  const passwordHash = await bcrypt.hash('password123', bcryptRounds);
+  const seedPassword = process.env.SEED_PASSWORD ?? (process.env.NODE_ENV === 'production' ? '' : 'password123');
+  if (seedPassword.length < 8) throw new Error('Set SEED_PASSWORD to at least eight characters before seeding.');
+  const passwordHash = await bcrypt.hash(seedPassword, bcryptRounds);
 
   const tenant = await prisma.tenant.upsert({
     where: { slug: 'nmc-nashik' },
