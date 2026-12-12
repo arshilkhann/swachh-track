@@ -7,15 +7,15 @@ export const DriverTaskListScreen: React.FC = () => {
   const { currentUser, complaints, eventRequests, vehicleRoutes, completeEventVehicle, navigate, t } =
     useApp();
 
-  const driverId = currentUser?.role === 'DRIVER' ? currentUser.id : 'usr-drv-104';
-  const driverVehicle = currentUser?.vehicleNumber || 'MH-15-GV-4821';
+  const driverId = currentUser?.id;
+  const driverVehicle = currentUser?.vehicleNumber ?? '';
   const driverLabel =
     currentUser?.role === 'DRIVER'
       ? `${currentUser.name} · ${driverVehicle}`
-      : 'Santosh P. · MH-15-GV-4821';
+      : '';
 
   const activeDriverRoute =
-    vehicleRoutes.find((r) => r.vehicleReg === driverVehicle) || vehicleRoutes[0];
+    vehicleRoutes.find((r) => r.vehicleReg === driverVehicle);
   const visitedStopsCount =
     activeDriverRoute?.stops.filter((s) => Boolean(s.visitedAtIst)).length ?? 0;
   const totalStopsCount = activeDriverRoute?.stops.length ?? 0;
@@ -26,14 +26,7 @@ export const DriverTaskListScreen: React.FC = () => {
       (evt.status === 'DISPATCH_APPROVED' || evt.status === 'COMPLETED')
   );
 
-  const driverTasks = complaints.filter(
-    (c) =>
-      c.assignedDriverId === driverId ||
-      (driverId === 'usr-drv-104' &&
-        (c.status === 'ASSIGNED' ||
-          c.status === 'IN_PROGRESS' ||
-          c.status === 'PENDING_VERIFICATION'))
-  );
+  const driverTasks = complaints.filter(c => c.assignedDriverId === driverId);
 
   const assignedCount = driverTasks.filter((c) => c.status === 'ASSIGNED').length;
   const inProgressCount = driverTasks.filter((c) => c.status === 'IN_PROGRESS').length;

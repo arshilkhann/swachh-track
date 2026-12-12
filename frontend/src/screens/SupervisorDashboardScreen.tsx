@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { StaffSidebarShell } from '../components/StaffSidebarShell';
 import { StatusBadge, WasteTypeBadge } from '../components/StatusBadge';
 import { useApp } from '../context/AppContext';
@@ -14,8 +14,11 @@ export const SupervisorDashboardScreen: React.FC = () => {
     t,
   } = useApp();
 
-  const activeDriver =
-    users.find((u) => u.role === 'DRIVER' && u.status === 'ACTIVE') || users[2];
+  const activeDrivers = users.filter(user => user.role === 'DRIVER' && user.status === 'ACTIVE');
+  const [pickupDrivers, setPickupDrivers] = useState<Record<string, string>>({});
+  const [pickupReasons, setPickupReasons] = useState<Record<string, string>>({});
+  const [pickupError, setPickupError] = useState('');
+  const [busyPickup, setBusyPickup] = useState<string | null>(null);
 
   const submittedCount = complaints.filter((c) => c.status === 'SUBMITTED').length;
   const underReviewCount = complaints.filter((c) => c.status === 'UNDER_REVIEW').length;
@@ -25,9 +28,23 @@ export const SupervisorDashboardScreen: React.FC = () => {
   const pendingVerifyList = complaints.filter((c) => c.status === 'PENDING_VERIFICATION');
   const resolvedCount = complaints.filter((c) => c.status === 'RESOLVED').length;
 
+  const priorityOrder = { High: 0, Medium: 1, Low: 2 };
   const priorityCases = complaints.filter(
     (c) => c.status === 'SUBMITTED' || c.status === 'UNDER_REVIEW' || c.status === 'ASSIGNED'
-  );
+  ).sort((a, b) => priorityOrder[a.priority] - priorityOrder[b.priority]);
+
+  const updatePickup = async (id: string, action: () => Promise<void>) => {
+    setBusyPickup(id);
+    setPickupError('');
+    try {
+      await action();
+    } catch (error: unknown) {
+      setPickupError((error as { response?: { data?: { message?: string } } }).response?.data?.message
+        ?? 'Could not update the pickup request.');
+    } finally {
+      setBusyPickup(null);
+    }
+  };
 
   return (
     <StaffSidebarShell
@@ -92,7 +109,7 @@ export const SupervisorDashboardScreen: React.FC = () => {
 
         <div className="col-span-2 md:col-span-1 rounded bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-1">
           <span className="font-label text-label-md text-light-on-surface-variant">
-            {t('kpi_resolved')}
+            Resolved complaints
           </span>
           <span className="font-headline text-headline-lg text-success tabular-nums">
             {resolvedCount}
@@ -213,7 +230,7 @@ export const SupervisorDashboardScreen: React.FC = () => {
                 </p>
                 <p className="text-body-sm text-light-on-surface-variant">
                   {t('driverLabel')} {item.assignedDriverName || 'Driver'} ·{' '}
-                  {item.assignedVehicle || 'MH-15-GV-4821'}
+                  {item.assignedVehicle || '—'}
                 </p>
               </div>
             ))}
@@ -248,6 +265,7 @@ export const SupervisorDashboardScreen: React.FC = () => {
           </span>
         </div>
 
+        {pickupError && <p role="alert">{pickupError}</p>}
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead className="bg-light-surface-container-low border-b border-light-outline-variant">
@@ -273,7 +291,12 @@ export const SupervisorDashboardScreen: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-light-outline-variant">
-              {eventRequests.map((evt) => (
+              {eventRequests.map((evt) => {
+                const driverId = pickupDrivers[evt.id]
+                  ?? activeDrivers.find(driver => driver.vehicleNumber === evt.assignedVehicleReg)?.id
+                  ?? '';
+                const reason = pickupReasons[evt.id] ?? '';
+                return (
                 <tr key={evt.id} className="hover:bg-light-surface-container-low/50">
                   <td className="px-3 py-3 font-mono text-mono-sm text-navy whitespace-nowrap">
                     {evt.reference}
@@ -307,38 +330,23 @@ export const SupervisorDashboardScreen: React.FC = () => {
                   </td>
                   <td className="px-3 py-3 text-right whitespace-nowrap">
                     {evt.status === 'REQUESTED' ? (
-                      <div className="inline-flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={async () => {
-                            try {
-                              await approveEventVehicle(
-                                evt.id,
-                                evt.assignedVehicleReg,
-                                evt.assignedDriverId || activeDriver?.id || 'usr-drv-104'
-                              );
-                            } catch (err) {
-                              console.error('Failed to approve event:', err);
-                            }
-                          }}
-                          className="px-2.5 py-1 rounded bg-success text-on-success font-label text-label-sm"
-                        >
+                      <div className="flex flex-col items-end gap-2">
+                        <select aria-label={`Driver for pickup ${evt.reference}`} value={driverId}
+                          onChange={e => setPickupDrivers(prev => ({ ...prev, [evt.id]: e.target.value }))}>
+                          <option value="">Select driver</option>
+                          {activeDrivers.map(driver => <option key={driver.id} value={driver.id}>{driver.name}</option>)}
+                        </select>
+                        <button type="button" disabled={!driverId || busyPickup !== null}
+                          onClick={() => void updatePickup(evt.id, () => approveEventVehicle(evt.id, evt.assignedVehicleReg, driverId))}
+                          className="rounded bg-success px-2.5 py-1 text-on-success disabled:opacity-50">
                           {t('approveDispatchBtn')}
                         </button>
-                        <button
-                          type="button"
-                          onClick={async () => {
-                            try {
-                              await declineEventVehicle(
-                                evt.id,
-                                'Area vehicle at capacity during requested slot'
-                              );
-                            } catch (err) {
-                              console.error('Failed to decline event:', err);
-                            }
-                          }}
-                          className="px-2.5 py-1 rounded border border-light-error text-light-error font-label text-label-sm"
-                        >
+                        <input aria-label={`Decline reason for pickup ${evt.reference}`} placeholder="Decline reason"
+                          value={reason} maxLength={500}
+                          onChange={e => setPickupReasons(prev => ({ ...prev, [evt.id]: e.target.value }))} />
+                        <button type="button" disabled={reason.trim().length < 3 || busyPickup !== null}
+                          onClick={() => void updatePickup(evt.id, () => declineEventVehicle(evt.id, reason.trim()))}
+                          className="rounded border border-light-error px-2.5 py-1 text-light-error disabled:opacity-50">
                           {t('declineBtn')}
                         </button>
                       </div>
@@ -349,7 +357,8 @@ export const SupervisorDashboardScreen: React.FC = () => {
                     )}
                   </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         </div>

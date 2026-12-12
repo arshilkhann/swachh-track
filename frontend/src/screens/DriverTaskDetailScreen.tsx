@@ -3,7 +3,6 @@ import { MobilePortalShell } from '../components/MobilePortalShell';
 import { NashikMap } from '../components/NashikMap';
 import { ResilientImage } from '../components/ResilientImage';
 import { StatusBadge, WasteTypeBadge } from '../components/StatusBadge';
-import { STITCH_IMAGES } from '../constants/assets';
 import { useApp } from '../context/AppContext';
 import { verifyPhotoExifGps } from '../utils/exifGps';
 import { getComplaintCoords } from '../utils/geo';
@@ -26,23 +25,14 @@ export const DriverTaskDetailScreen: React.FC = () => {
     complaints.find((c) => c.status === 'IN_PROGRESS') ||
     complaints[0];
 
-  const [photoUrl, setPhotoUrl] = useState<string>(
-    task?.afterPhotoUrl || STITCH_IMAGES.evidenceClearedSite.primary
-  );
-  const [photoName, setPhotoName] = useState<string>(
-    task?.afterPhotoName || 'cleared_ramkund_04dec.jpg'
-  );
-  const [photoMeta, setPhotoMeta] = useState<string>(
-    task?.afterPhotoMeta || '04 Dec 2026, 12:42 IST · 1.2 MB'
-  );
-  const [note, setNote] = useState(
-    task?.driverCompletionNote ||
-      'Bin emptied into Tipper MH-15-GV-4821 and surrounding pavement swept clean.'
-  );
+  const [photoUrl, setPhotoUrl] = useState('');
+  const [photoName, setPhotoName] = useState('');
+  const [photoMeta, setPhotoMeta] = useState('');
+  const [note, setNote] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [showMapPin, setShowMapPin] = useState(false);
   const [showBlockerBox, setShowBlockerBox] = useState(false);
   const [blockerText, setBlockerText] = useState('');
-  const [exifWarning, setExifWarning] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   if (!task) return <p role="status">Task unavailable</p>;
@@ -53,11 +43,6 @@ export const DriverTaskDetailScreen: React.FC = () => {
     const file = e.target.files?.[0];
     if (!file) return;
     const gps = await verifyPhotoExifGps(file);
-    if (!gps.hasGps) {
-      e.target.value = '';
-      setExifWarning(t('noGpsError'));
-      return;
-    }
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === 'string') {
@@ -65,25 +50,29 @@ export const DriverTaskDetailScreen: React.FC = () => {
         setPhotoName(file.name);
         setPhotoFile(file);
         const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
-        setPhotoMeta(`EXIF GPS (${gps.latitude}, ${gps.longitude}) · ${sizeMb} MB`);
-        setExifWarning(null);
+        setPhotoMeta(gps.hasGps ? `EXIF GPS (${gps.latitude}, ${gps.longitude}) · ${sizeMb} MB` : `GPS metadata unavailable · ${sizeMb} MB`);
       }
     };
     reader.readAsDataURL(file);
   };
 
   const handleSubmitEvidence = async () => {
+    if (!photoFile || note.trim().length < 3 || isSubmitting) return;
+    setIsSubmitting(true);
     try {
       await submitDriverEvidence(task.id, {
         photoFile,
         photoUrl,
         photoName,
         photoMeta,
-        note,
+        note: note.trim(),
       });
       setToastMessage('Submitted for supervisor verification (PENDING_VERIFICATION).');
-    } catch {
-      setToastMessage('Failed to submit evidence. Please try again.');
+    } catch (error: unknown) {
+      setToastMessage((error as { response?: { data?: { message?: string } } }).response?.data?.message
+        ?? 'Failed to submit evidence. Please try again.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -154,7 +143,7 @@ export const DriverTaskDetailScreen: React.FC = () => {
             />
             <p className="font-mono text-[11px] text-light-on-surface-variant">
               {task.ward} ({taskCoords.lat.toFixed(4)}° N, {taskCoords.lng.toFixed(4)}° E) ·{' '}
-              {t('gpsVerifiedTag')}
+              {task.latitude && task.longitude ? 'Reported complaint coordinates' : 'Approximate ward location'}
             </p>
           </div>
         )}
@@ -190,9 +179,9 @@ export const DriverTaskDetailScreen: React.FC = () => {
       {/* Completion Evidence Upload */}
       <section className="lg:col-span-6 rounded bg-light-surface-container-lowest border border-light-outline-variant p-5 flex flex-col gap-4 shadow-sm">
         <div>
-          <h2 className="font-title text-title-md text-navy">{t('geotaggedCompTitle')}</h2>
+          <h2 className="font-title text-title-md text-navy">Completion evidence</h2>
           <p className="text-body-sm text-light-on-surface-variant">
-            {t('geotaggedCompSub')}
+            Upload a photo showing the completed cleanup and add a short note.
           </p>
         </div>
 
@@ -205,37 +194,23 @@ export const DriverTaskDetailScreen: React.FC = () => {
           className="hidden"
         />
 
-        {exifWarning && (
-          <div className="rounded bg-light-error-container border border-light-error/30 p-2.5 text-body-sm text-light-on-error-container">
-            {exifWarning}
-          </div>
-        )}
 
         <div className="rounded border border-success/40 bg-light-surface-container-low p-3 flex items-center gap-3">
           <ResilientImage
-            src={photoUrl}
-            fallbackSrc={STITCH_IMAGES.evidenceClearedSite.fallback}
+            src={photoUrl || task.afterPhotoUrl || ''}
             alt="Geotagged cleared waste bin site photo"
             className="w-20 h-14 object-cover rounded-sm border border-light-outline-variant shrink-0"
           />
           <div className="flex-1 min-w-0">
-            <p className="font-label text-label-md text-navy truncate">{photoName}</p>
-            <p className="text-body-sm text-success flex items-center gap-1">
-              <span className="material-symbols-outlined text-body-sm" aria-hidden="true">
-                my_location
-              </span>
-              <span className="font-mono text-mono-sm tabular-nums truncate">
-                {task.latitude || '19.9975'}° N, {task.longitude || '73.7898'}° E · {t('gpsVerifiedTag')}
-              </span>
-            </p>
-            <p className="text-body-sm text-light-on-surface-variant tabular-nums">{photoMeta}</p>
+            <p className="font-label text-label-md text-navy truncate">{photoName || task.afterPhotoName || 'No completion photo selected'}</p>
+            <p className="text-body-sm text-light-on-surface-variant tabular-nums">{photoMeta || task.afterPhotoMeta}</p>
           </div>
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
             className="px-2.5 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-sm text-navy shrink-0"
           >
-            {t('replaceBtn')}
+            {photoFile ? t('replaceBtn') : 'Choose photo'}
           </button>
         </div>
 
@@ -260,6 +235,7 @@ export const DriverTaskDetailScreen: React.FC = () => {
         <button
           type="button"
           onClick={handleSubmitEvidence}
+          disabled={task.status !== 'IN_PROGRESS' || !photoFile || note.trim().length < 3 || isSubmitting}
           className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 min-h-[44px] rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container"
         >
           <span className="material-symbols-outlined text-title-md" aria-hidden="true">

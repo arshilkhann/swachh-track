@@ -1,4 +1,5 @@
 import api from './client';
+import { mapRoute, type ApiRoute } from './routes';
 import { ComplaintRecord } from '../types';
 import { mapApiComplaintToRecord, ApiComplaint } from './complaints';
 
@@ -35,7 +36,10 @@ export async function scanQrApi(qrCode: string): Promise<{
   routeCode: string;
   stopName: string;
   visitedAtIst: string;
+  alreadyVisited: boolean;
+  route: ReturnType<typeof mapRoute>;
 }> {
   const { data } = await api.post('/driver/routes/scan-qr', { qrCode });
-  return data.data;
+  const result = data.data as { routeCode: string; stopName: string; visitedAtIst: string; alreadyVisited: boolean; route: ApiRoute };
+  return { ...result, route: mapRoute(result.route) };
 }

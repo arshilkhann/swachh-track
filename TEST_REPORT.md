@@ -20,3 +20,7 @@ The Playwright API check used real PostgreSQL and verified role permissions, cit
 Render and Vercel deployment files were prepared. Hosted infrastructure was not provisioned in this run.
 
 The repository scan found no tracked private keys or environment files containing local secrets. The connection-string pattern matched only documented placeholders and local defaults.
+
+## Supervisor and driver follow-up
+
+Against a separate PostgreSQL database, the follow-up run passed 14 backend tests and 8 Playwright tests. The Playwright staff workflow used the actual browser controls to review, assign, start, upload evidence, approve completion and dispatch an event pickup. The QR test decoded the supplied Ramkund Gate PNG, rejected a non-QR image and a failed request, preserved the original visit on a repeat scan, and rejected a scan submitted by a driver assigned to another vehicle. Both TypeScript checks and builds passed.

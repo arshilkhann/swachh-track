@@ -88,7 +88,7 @@ export const ResilientImage: React.FC<ResilientImageProps> = ({
     };
   }, []);
 
-  if (failedAll) {
+  if (failedAll || !src) {
     return (
       <div
         role="img"
@@ -130,7 +130,7 @@ export const ResilientImage: React.FC<ResilientImageProps> = ({
   // Regular URL: plain <img> with fallback chain
   return (
     <img
-      src={currentSrc}
+      src={currentSrc || src}
       alt={alt}
       referrerPolicy="no-referrer"
       className={className}

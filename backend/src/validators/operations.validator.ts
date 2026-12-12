@@ -70,18 +70,9 @@ export const verifyComplaintSchema = z
 
 export const driverEvidenceSchema = z
   .object({
-    evidenceId: z.string().uuid().optional(),
+    evidenceId: z.string().uuid(),
     photoName: z.string().trim().min(1).max(200).optional(),
     photoMeta: z.string().trim().max(300).optional(),
     note: z.string().trim().min(3, 'Completion note is required').max(1000),
   })
-  .strict()
-  .superRefine((data, ctx) => {
-    if (!data.evidenceId && !data.photoName) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['evidenceId'],
-        message: 'Completion evidence attachment or photo metadata is required',
-      });
-    }
-  });
+  .strict();

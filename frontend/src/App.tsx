@@ -63,7 +63,7 @@ const DEFAULT_HOME_BY_ROLE: Record<UserRole, ScreenRoute> = {
 };
 
 const AppRouter: React.FC = () => {
-  const { route, currentUser, navigate, isBootstrapping } = useApp();
+  const { route, currentUser, navigate, isBootstrapping, selectedComplaintId } = useApp();
 
   if (isBootstrapping) {
     return <main role="status" className="p-6">Restoring your session…</main>;
@@ -129,7 +129,7 @@ const AppRouter: React.FC = () => {
     case 'driver-tasks':
       return <DriverTaskListScreen />;
     case 'driver-detail':
-      return <DriverTaskDetailScreen />;
+      return <DriverTaskDetailScreen key={selectedComplaintId} />;
     case 'driver-scan':
       return <DriverQrScannerScreen />;
     case 'supervisor-dashboard':

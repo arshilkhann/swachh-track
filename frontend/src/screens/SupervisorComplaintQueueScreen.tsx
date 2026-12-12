@@ -21,6 +21,7 @@ export const SupervisorComplaintQueueScreen: React.FC = () => {
       const matchesRef =
         !q ||
         c.reference.toLowerCase().includes(q) ||
+        c.title.toLowerCase().includes(q) ||
         c.area.toLowerCase().includes(q) ||
         c.categoryLabel.toLowerCase().includes(q);
       const matchesStatus =
@@ -43,7 +44,7 @@ export const SupervisorComplaintQueueScreen: React.FC = () => {
       subtitle={t('q_sub')}
       headerActions={
         <span className="font-label text-label-md text-light-on-surface-variant tabular-nums">
-          {filtered.length} / {activeTotal} {t('activeComplaintsLabel')}
+          {filtered.length} shown · {activeTotal} {t('activeComplaintsLabel')}
         </span>
       }
     >

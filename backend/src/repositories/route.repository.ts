@@ -82,11 +82,10 @@ export const routeRepository = {
     visitedAtIst: string,
     visitedByDriver: string
   ) {
-    const existing = await db.vehicleRouteStop.findFirst({ where: { id: stopId, tenantId } });
-    if (!existing) return null;
-    return db.vehicleRouteStop.update({
-      where: { id: existing.id },
+    const result = await db.vehicleRouteStop.updateMany({
+      where: { id: stopId, tenantId, visitedAtIst: null },
       data: { visitedAtIst, visitedByDriver },
     });
+    return result.count > 0;
   },
 };

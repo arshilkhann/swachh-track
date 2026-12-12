@@ -69,7 +69,8 @@ interface ComplaintWithRelations {
 
 export function serializeComplaint(c: ComplaintWithRelations, viewerRole: UserRole) {
   const beforeEv = c.evidences?.find((e) => e.kind === 'BEFORE');
-  const afterEv = c.evidences?.find((e) => e.kind === 'AFTER');
+  const afterEv = c.evidences?.filter(e => e.kind === 'AFTER')
+    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())[0];
 
   const base = {
     id: c.id,

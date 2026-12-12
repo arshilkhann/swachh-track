@@ -144,7 +144,7 @@ export const NashikMap: React.FC<NashikMapProps> = ({
             <div style="font-weight:700;color:#0F2942;font-size:13px;">${escapeHtml(stop.stopName)}</div>
             <div style="color:#475569;font-size:11px;margin-top:2px;">${escapeHtml(stop.landmark)}</div>
             <div style="margin-top:6px;font-size:11px;color:#0F2942;">
-              <strong>ETA:</strong> ${escapeHtml(stop.etaTimeIst)} IST · <strong>QR:</strong> ${escapeHtml(stop.qrStopCode)}
+              <strong>ETA:</strong> ${escapeHtml(stop.etaTimeIst)} IST
             </div>
             ${
               stop.visitedAtIst

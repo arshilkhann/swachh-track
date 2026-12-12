@@ -26,6 +26,7 @@ export interface ApiComplaint {
   afterPhotoUrl?: string;
   afterPhotoName?: string;
   afterPhotoMeta?: string;
+  internalNotes?: string;
   assignedDriverId?: string;
   assignedDriverName?: string;
   assignedVehicle?: string;
@@ -73,6 +74,7 @@ export function mapApiComplaintToRecord(c: ApiComplaint): ComplaintRecord {
     afterPhotoUrl: c.afterPhotoUrl,
     afterPhotoName: c.afterPhotoName,
     afterPhotoMeta: c.afterPhotoMeta,
+    internalNotes: c.internalNotes,
     assignedDriverId: c.assignedDriverId,
     assignedDriverName: c.assignedDriverName,
     assignedVehicle: c.assignedVehicle,

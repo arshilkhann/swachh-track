@@ -1,4 +1,5 @@
-import { expect, test, type APIResponse, type Response } from '@playwright/test';
+import { expect, test, type APIResponse, type Page, type Response } from '@playwright/test';
+import { fileURLToPath } from 'node:url';
 
 const api = process.env.VITE_API_URL ?? 'http://localhost:4000/api/v1';
 const seedPassword = process.env.SEED_PASSWORD ?? 'password123';
@@ -8,6 +9,15 @@ const accounts = {
   DRIVER: 'santosh.pawar@nmc.gov.in',
   ADMIN: 'sunita.jadhav@nmc.gov.in',
 };
+
+async function signInFromBrowser(page: Page, email: string) {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await page.locator('input[type=email]').fill(email);
+  await page.locator('input[type=password]').fill(seedPassword);
+  await page.locator('button[type=submit]').click();
+  await expect(page.locator('input[type=email]')).toHaveCount(0);
+}
 
 async function dataFrom(response: APIResponse | Response, status = 200) {
   expect(response.status(), `${response.url()} ${await response.text()}`).toBe(status);
@@ -24,7 +34,8 @@ for (const [role, email] of Object.entries(accounts)) {
       }
     });
     page.on('requestfailed', request => {
-      if (request.url().startsWith(api)) errors.push(`${request.url()} ${request.failure()?.errorText}`);
+      const reason = request.failure()?.errorText;
+      if (request.url().startsWith(api) && reason !== 'net::ERR_ABORTED') errors.push(`${request.url()} ${reason}`);
     });
     page.on('response', response => {
       if (response.url().startsWith(api) && response.status() >= 400) {
@@ -117,7 +128,8 @@ test('shows a recovery screen when the old complaint mapper drops ward fields', 
   await expect.poll(() => errors.join('\n')).toContain("Cannot read properties of undefined (reading 'split')");
 });
 
-test('persists a complaint through review, assignment, evidence and verification', async ({ request }) => {
+test('persists a complaint through review, assignment, evidence and verification', async ({ request, browser }) => {
+  test.setTimeout(60000);
   const email = `workflow-${crypto.randomUUID()}@example.test`;
   const password = crypto.randomUUID();
   const login = async (email: string, password = seedPassword) =>
@@ -128,11 +140,9 @@ test('persists a complaint through review, assignment, evidence and verification
   }), 201);
   expect(registered.user.role).toBe('CITIZEN');
   const citizen = await login(email, password);
-  const supervisor = await login(accounts.SUPERVISOR);
   const driver = await login(accounts.DRIVER);
   const admin = await login(accounts.ADMIN);
   const citizenHeaders = auth(citizen.accessToken);
-  const supervisorHeaders = auth(supervisor.accessToken);
   const driverHeaders = auth(driver.accessToken);
   const adminHeaders = auth(admin.accessToken);
   const bootstrap = await dataFrom(await request.get(`${api}/master/bootstrap`, { headers: adminHeaders }));
@@ -157,31 +167,51 @@ test('persists a complaint through review, assignment, evidence and verification
   const detail = `${api}/complaints/${complaint.id}`;
   const operations = `${api}/operations/complaints/${complaint.id}`;
   expect((await request.post(`${operations}/verify`, { headers: citizenHeaders, data: {} })).status()).toBe(403);
-  const review = await dataFrom(await request.patch(`${operations}/review`, {
-    headers: supervisorHeaders, data: { priority: 'High', moveToUnderReview: true },
-  }));
+  const supervisorPage = await browser.newPage();
+  await signInFromBrowser(supervisorPage, accounts.SUPERVISOR);
+  await supervisorPage.getByRole('navigation', { name: 'Supervisor navigation' }).getByText('Complaint Queue', { exact: true }).click();
+  const complaintRow = supervisorPage.getByRole('row').filter({ hasText: complaint.reference });
+  await complaintRow.getByRole('button').click();
+  await supervisorPage.getByLabel('Internal review note').fill('Confirm the collection crew and vehicle.');
+  const reviewResponse = supervisorPage.waitForResponse(`${operations}/review`);
+  await supervisorPage.getByRole('button', { name: 'Save review' }).click();
+  const review = await dataFrom(await reviewResponse);
   expect(review.complaint.status).toBe('UNDER_REVIEW');
-  const assignment = await dataFrom(await request.post(`${operations}/assign`, {
-    headers: supervisorHeaders, data: { driverId: driver.user.id, vehicleReg: driver.user.vehicleNumber },
-  }));
+  const vehicle = bootstrap.vehicles.find((item: { registration: string }) => item.registration === driver.user.vehicleNumber);
+  const selects = supervisorPage.locator('select');
+  await selects.nth(1).selectOption(driver.user.id);
+  await selects.nth(2).selectOption(vehicle.id);
+  const assignmentResponse = supervisorPage.waitForResponse(`${operations}/assign`);
+  await supervisorPage.getByRole('button', { name: 'Confirm assignment' }).click();
+  const assignment = await dataFrom(await assignmentResponse);
   expect(assignment.complaint.status).toBe('ASSIGNED');
   const task = `${api}/driver/tasks/${complaint.id}`;
   expect((await dataFrom(await request.get(`${api}/driver/tasks`, { headers: driverHeaders }))).tasks)
     .toEqual(expect.arrayContaining([expect.objectContaining({ id: complaint.id })]));
-  expect((await dataFrom(await request.post(`${task}/start`, { headers: driverHeaders }))).complaint.status)
-    .toBe('IN_PROGRESS');
-  const after = await upload(driverHeaders, 'AFTER');
-  const completed = await dataFrom(await request.post(`${task}/evidence`, {
-    headers: driverHeaders, data: { evidenceId: after.id, note: 'Waste collected.' },
-  }));
+  const driverPage = await browser.newPage();
+  await signInFromBrowser(driverPage, accounts.DRIVER);
+  await driverPage.locator('article').filter({ hasText: complaint.reference }).getByRole('button').click();
+  const startResponse = driverPage.waitForResponse(`${task}/start`);
+  await driverPage.getByRole('button', { name: 'Start task on site' }).click();
+  expect((await dataFrom(await startResponse)).complaint.status).toBe('IN_PROGRESS');
+  await driverPage.locator('input[type=file]').setInputFiles({ name: 'evidence.png', mimeType: 'image/png', buffer: png });
+  await driverPage.locator('textarea').first().fill('Waste collected.');
+  const completionResponse = driverPage.waitForResponse(`${task}/evidence`);
+  await driverPage.getByRole('button', { name: 'Submit for verification' }).click();
+  const completed = await dataFrom(await completionResponse);
   expect(completed.complaint.status).toBe('PENDING_VERIFICATION');
-  await dataFrom(await request.post(`${operations}/verify`, { headers: supervisorHeaders, data: {} }));
+  await supervisorPage.getByRole('navigation', { name: 'Supervisor navigation' }).getByText('Complaint Queue', { exact: true }).click();
+  await complaintRow.getByRole('button', { name: /verify/i }).click();
+  await expect(supervisorPage.getByRole('img', { name: 'After cleanup driver evidence photo' })).toBeVisible();
+  const verificationResponse = supervisorPage.waitForResponse(`${operations}/verify`);
+  await supervisorPage.getByRole('button', { name: 'Approve resolution' }).click();
+  await dataFrom(await verificationResponse);
   const resolved = (await dataFrom(await request.get(detail, { headers: citizenHeaders }))).complaint;
   expect(resolved.status).toBe('RESOLVED');
   expect(resolved.timeline.map((item: { newStatus: string }) => item.newStatus))
     .toEqual(expect.arrayContaining(['SUBMITTED', 'UNDER_REVIEW', 'ASSIGNED', 'IN_PROGRESS', 'PENDING_VERIFICATION', 'RESOLVED']));
-  for (const image of [before, after]) {
-    const downloaded = await request.get(`${api}/evidence/${image.id}/file`, { headers: citizenHeaders });
+  for (const id of [before.id, completed.complaint.afterEvidenceId]) {
+    const downloaded = await request.get(`${api}/evidence/${id}/file`, { headers: citizenHeaders });
     expect(downloaded.status()).toBe(200);
     expect(await downloaded.body()).toEqual(png);
   }
@@ -194,4 +224,61 @@ test('persists a complaint through review, assignment, evidence and verification
     headers: citizenHeaders, data: { refreshToken: citizen.refreshToken },
   })).ok()).toBe(true);
   expect((await request.post(`${api}/auth/refresh`, { data: { refreshToken: citizen.refreshToken } })).status()).toBe(401);
+
+  const pickup = await dataFrom(await request.post(`${api}/events`, {
+    headers: auth(registered.accessToken),
+    data: {
+      eventName: 'Workflow community cleanup', eventDate: '2027-01-10', timeWindow: '09:00–11:00',
+      guestScale: '50–100 guests', wasteType: 'DRY', ward: ward.code,
+      areaAddress: `${ward.areas[0]} community hall`, vehicleReg: driver.user.vehicleNumber,
+    },
+  }), 201);
+  await supervisorPage.getByRole('navigation', { name: 'Supervisor navigation' })
+    .getByText('Operations Dashboard', { exact: true }).click();
+  const pickupRow = supervisorPage.getByRole('row').filter({ hasText: pickup.event.reference });
+  await pickupRow.getByRole('combobox').selectOption(driver.user.id);
+  const pickupApproval = supervisorPage.waitForResponse(`${api}/events/${pickup.event.id}/approve`);
+  await pickupRow.getByRole('button', { name: /approve/i }).click();
+  expect((await dataFrom(await pickupApproval)).event.status).toBe('DISPATCH_APPROVED');
+  await supervisorPage.close();
+  await driverPage.close();
+});
+
+test('verifies a driver stop from a QR image and preserves the timestamp on repeat', async ({ page, request }) => {
+  await signInFromBrowser(page, accounts.DRIVER);
+  await page.getByRole('button', { name: /stop qr check.in/i }).first().click();
+  await expect(page.getByRole('button', { name: 'Mark visited', exact: true })).toHaveCount(0);
+  const input = page.locator('input[type=file]');
+  await input.setInputFiles({
+    name: 'blank.png', mimeType: 'image/png',
+    buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/6VQAAAAASUVORK5CYII=', 'base64'),
+  });
+  await expect(page.getByText(/no valid NMC stop QR code/i)).toBeVisible();
+  const qr = fileURLToPath(new URL('../../docs/qr/ward-04-stop-04.png', import.meta.url));
+  const endpoint = `${api}/driver/routes/scan-qr`;
+  await page.route(endpoint, route => route.abort('failed'));
+  await input.setInputFiles(qr);
+  await expect(page.getByText(/could not verify the stop/i)).toBeVisible();
+  await page.unroute(endpoint);
+  const scan = async () => {
+    const response = page.waitForResponse(endpoint);
+    await input.setInputFiles(qr);
+    return dataFrom(await response);
+  };
+  const first = await scan();
+  expect(first.visitedAtIst).toBeTruthy();
+  expect(first.route.stops.every((stop: { qrStopCode: string }) => stop.qrStopCode === '')).toBe(true);
+  await expect(page.getByText(/marked visited|already verified/i).first()).toBeVisible();
+  const repeated = await scan();
+  expect(repeated.alreadyVisited).toBe(true);
+  expect(repeated.visitedAtIst).toBe(first.visitedAtIst);
+
+  const other = await dataFrom(await request.post(`${api}/auth/login`, {
+    data: { email: 'mahesh.shinde@nmc.gov.in', password: seedPassword },
+  }));
+  const wrongVehicle = await request.post(`${api}/driver/routes/scan-qr`, {
+    headers: { Authorization: `Bearer ${other.accessToken}` },
+    data: { qrCode: 'NMC-QR-W04-04' },
+  });
+  expect(wrongVehicle.status()).toBe(403);
 });

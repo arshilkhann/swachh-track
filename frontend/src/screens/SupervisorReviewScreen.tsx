@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { ResilientImage } from '../components/ResilientImage';
 import { StaffSidebarShell } from '../components/StaffSidebarShell';
 import { StatusBadge, WasteTypeBadge } from '../components/StatusBadge';
-import { STITCH_IMAGES } from '../constants/assets';
 import { useApp } from '../context/AppContext';
 import { PriorityLevel } from '../types';
 
@@ -14,6 +13,7 @@ export const SupervisorReviewScreen: React.FC = () => {
     selectedComplaintId,
     navigate,
     assignComplaint,
+    reviewComplaint,
     rejectComplaint,
     t,
   } = useApp();
@@ -21,7 +21,7 @@ export const SupervisorReviewScreen: React.FC = () => {
   const complaint =
     complaints.find((c) => c.id === selectedComplaintId) ||
     complaints.find((c) => c.status === 'SUBMITTED' || c.status === 'UNDER_REVIEW') ||
-    complaints[0];
+    undefined;
 
   const drivers = users.filter((u) => u.role === 'DRIVER');
   const activeDrivers = drivers.filter((d) => d.status === 'ACTIVE');
@@ -34,6 +34,10 @@ export const SupervisorReviewScreen: React.FC = () => {
   const [vehicleId, setVehicleId] = useState<string>(
     vehicles.find((v) => v.registration === complaint?.assignedVehicle)?.id ?? activeVehicles[0]?.id ?? ''
   );
+  const [internalNote, setInternalNote] = useState('');
+  const [reassignmentReason, setReassignmentReason] = useState('');
+  const [isReviewing, setIsReviewing] = useState(false);
+  const [assignmentError, setAssignmentError] = useState(false);
   const [rejectReason, setRejectReason] = useState('');
   const [assignMessage, setAssignMessage] = useState<string | null>(null);
   const [rejectError, setRejectError] = useState<string | null>(null);
@@ -45,12 +49,39 @@ export const SupervisorReviewScreen: React.FC = () => {
       setPriority(complaint.priority);
       setDriverId(complaint.assignedDriverId || activeDrivers[0]?.id || '');
       setVehicleId(vehicles.find((v) => v.registration === complaint.assignedVehicle)?.id ?? activeVehicles[0]?.id ?? '');
+      setInternalNote(complaint.internalNotes ?? '');
+      setReassignmentReason('');
+      setAssignmentError(false);
       setAssignMessage(null);
       setRejectError(null);
     }
   }, [complaint?.id]);
 
-  if (!complaint) return <p role="status">Complaint unavailable</p>;
+  if (!complaint) return (
+    <StaffSidebarShell mode="supervisor" activeRoute="supervisor-review" title="Review & Assign" subtitle="">
+      <p role="status">No complaint is selected for review.</p>
+      <button type="button" onClick={() => navigate('supervisor-queue')}>Open complaint queue</button>
+    </StaffSidebarShell>
+  );
+
+  const canReview = complaint.status === 'SUBMITTED' || complaint.status === 'UNDER_REVIEW';
+  const isReassignment = complaint.status === 'ASSIGNED' || complaint.status === 'IN_PROGRESS';
+  const busy = isReviewing || isAssigning || isRejecting;
+
+  const handleReview = async () => {
+    setIsReviewing(true);
+    setAssignmentError(false);
+    try {
+      await reviewComplaint(complaint.id, priority, internalNote.trim() || undefined);
+      setAssignMessage('Review saved.');
+    } catch (error: unknown) {
+      setAssignmentError(true);
+      setAssignMessage((error as { response?: { data?: { message?: string } } }).response?.data?.message
+        ?? 'Could not save the review.');
+    } finally {
+      setIsReviewing(false);
+    }
+  };
 
   const getDriverActiveCount = (id: string) =>
     complaints.filter(
@@ -63,13 +94,15 @@ export const SupervisorReviewScreen: React.FC = () => {
     const selectedDriver = drivers.find((d) => d.id === driverId);
     if (!selectedDriver) return;
     setIsAssigning(true);
+    setAssignmentError(false);
     try {
       const selectedVehicle = vehicles.find((v) => v.id === vehicleId);
-      await assignComplaint(complaint.id, { priority, driverId, vehicleId });
+      await assignComplaint(complaint.id, { priority, driverId, vehicleId, reason: reassignmentReason.trim() || undefined });
       setAssignMessage(
         `Assigned to ${selectedDriver.name} (${selectedVehicle?.registration ?? vehicleId}). Status updated to ASSIGNED.`
       );
     } catch (err: unknown) {
+      setAssignmentError(true);
       setAssignMessage(
         (err as { response?: { data?: { message?: string } } })?.response?.data?.message
         ?? 'Failed to assign complaint.'
@@ -161,7 +194,6 @@ export const SupervisorReviewScreen: React.FC = () => {
           <p className="text-body-md text-light-on-surface-variant">{complaint.description}</p>
           <ResilientImage
             src={complaint.beforePhotoUrl}
-            fallbackSrc={STITCH_IMAGES.complaintOverflowBin.fallback}
             alt="Citizen uploaded photo of waste complaint"
             className="w-full h-64 object-cover rounded border border-light-outline-variant"
           />
@@ -181,7 +213,7 @@ export const SupervisorReviewScreen: React.FC = () => {
             {assignMessage && (
               <div
                 className="rounded bg-success-container p-3 text-on-success-container text-body-sm"
-                role="status"
+                role={assignmentError ? 'alert' : 'status'}
               >
                 {assignMessage}
               </div>
@@ -247,10 +279,27 @@ export const SupervisorReviewScreen: React.FC = () => {
               </select>
             </label>
 
+            {canReview && (
+              <label className="flex flex-col gap-1">
+                Internal review note
+                <textarea value={internalNote} maxLength={1000} onChange={e => setInternalNote(e.target.value)} />
+              </label>
+            )}
+            {canReview && (
+              <button type="button" disabled={busy} onClick={handleReview} className="rounded border px-4 py-2">
+                {isReviewing ? 'Saving review…' : 'Save review'}
+              </button>
+            )}
+            {isReassignment && (
+              <label className="flex flex-col gap-1">
+                Reassignment reason
+                <input value={reassignmentReason} maxLength={500} onChange={e => setReassignmentReason(e.target.value)} />
+              </label>
+            )}
             <button
               type="button"
               onClick={handleAssign}
-              disabled={isAssigning || complaint.status === 'REJECTED' || complaint.status === 'RESOLVED'}
+              disabled={busy || (!canReview && !isReassignment) || !driverId || !vehicleId || (isReassignment && reassignmentReason.trim().length < 3)}
               className="w-full py-2.5 px-4 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container disabled:opacity-50"
             >
               {isAssigning ? 'Assigning…' : t('btn_confirm')}
@@ -281,7 +330,7 @@ export const SupervisorReviewScreen: React.FC = () => {
             <button
               type="button"
               onClick={handleReject}
-              disabled={isRejecting || complaint.status === 'REJECTED' || complaint.status === 'RESOLVED'}
+              disabled={busy || !canReview || rejectReason.trim().length < 3}
               className="w-full py-2 px-4 rounded border border-light-error text-light-error font-label text-label-md hover:bg-light-error-container/30 disabled:opacity-50"
             >
               {isRejecting ? 'Rejecting…' : t('btn_reject')}

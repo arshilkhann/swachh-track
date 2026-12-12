@@ -3,10 +3,8 @@ import { MobilePortalShell } from '../components/MobilePortalShell';
 import { NashikMap } from '../components/NashikMap';
 import { useApp } from '../context/AppContext';
 import {
-  decodeQrFromDataUrl,
   decodeQrFromFile,
   decodeQrFromVideoFrame,
-  generateStopQrDataUrl,
 } from '../utils/qrHelper';
 
 interface ScanFeedback {
@@ -17,51 +15,14 @@ interface ScanFeedback {
   visitedAtIst?: string;
 }
 
-const RealQrPlate: React.FC<{
-  code: string;
-  onDataUrlReady?: (code: string, url: string) => void;
-}> = ({ code, onDataUrlReady }) => {
-  const [qrUrl, setQrUrl] = useState<string>('');
-
-  useEffect(() => {
-    let active = true;
-    void generateStopQrDataUrl(code).then((url) => {
-      if (!active) return;
-      setQrUrl(url);
-      onDataUrlReady?.(code, url);
-    });
-    return () => {
-      active = false;
-    };
-  }, [code]);
-
-  if (!qrUrl) {
-    return (
-      <div className="w-14 h-14 rounded border border-light-outline-variant bg-white flex items-center justify-center shrink-0">
-        <span className="material-symbols-outlined text-title-md text-light-outline" aria-hidden="true">
-          qr_code_2
-        </span>
-      </div>
-    );
-  }
-
-  return (
-    <img
-      src={qrUrl}
-      alt={`Scannable QR plate for ${code}`}
-      className="w-14 h-14 rounded border border-light-outline-variant bg-white p-0.5 shrink-0 object-contain"
-    />
-  );
-};
-
 export const DriverQrScannerScreen: React.FC = () => {
   const { currentUser, vehicleRoutes, scanRouteStopQr, updateVehicleLiveCoords, t } = useApp();
 
-  const driverVehicle = currentUser?.vehicleNumber || 'MH-15-GV-4821';
+  const driverVehicle = currentUser?.vehicleNumber ?? '';
   const driverLabel =
     currentUser?.role === 'DRIVER'
       ? `${currentUser.name} · ${driverVehicle}`
-      : 'Santosh P. · MH-15-GV-4821';
+      : '';
 
   const defaultRoute = useMemo(
     () => vehicleRoutes.find((r) => r.vehicleReg === driverVehicle) || vehicleRoutes[0],
@@ -69,20 +30,18 @@ export const DriverQrScannerScreen: React.FC = () => {
   );
 
   const [selectedRouteId, setSelectedRouteId] = useState<string>(
-    defaultRoute?.id || 'rt-ward04'
+    defaultRoute?.id ?? ''
   );
-  const [manualCode, setManualCode] = useState<string>('');
   const [feedback, setFeedback] = useState<ScanFeedback | null>(null);
   const [cameraActive, setCameraActive] = useState<boolean>(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
-  const [scanningStopCode, setScanningStopCode] = useState<string | null>(null);
   const [liveGpsTracking, setLiveGpsTracking] = useState<boolean>(false);
   const [gpsNotice, setGpsNotice] = useState<string | null>(null);
 
-  const qrDataUrlsRef = useRef<Record<string, string>>({});
   const qrImageInputRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const scanInFlight = useRef(false);
   const streamRef = useRef<MediaStream | null>(null);
   const watchIdRef = useRef<number | null>(null);
 
@@ -120,19 +79,19 @@ export const DriverQrScannerScreen: React.FC = () => {
     const intervalId = window.setInterval(async () => {
       const video = videoRef.current;
       const canvas = canvasRef.current;
-      if (!video || !canvas || video.readyState < 2) return;
+      if (scanInFlight.current || !video || !canvas || video.readyState < 2) return;
+      scanInFlight.current = true;
       try {
         const decodedCode = await decodeQrFromVideoFrame(video, canvas);
         if (decodedCode) {
-          setManualCode(decodedCode);
           const res = await scanRouteStopQr(decodedCode);
           setFeedback(res);
-          if (res.ok) {
-            stopCamera();
-          }
+          stopCamera();
         }
       } catch {
-        // Ignore transient decode frame failure
+        // An undecodable frame can be followed by a readable one.
+      } finally {
+        scanInFlight.current = false;
       }
     }, 350);
 
@@ -203,46 +162,35 @@ export const DriverQrScannerScreen: React.FC = () => {
     const file = e.target.files?.[0];
     if (!file) return;
     e.target.value = '';
-    const decoded = await decodeQrFromFile(file);
-    if (!decoded) {
-      setFeedback({
-        ok: false,
-        message: t('qrImageNoCodeMsg'),
-      });
-      return;
-    }
-    setManualCode(decoded);
-    const res = await scanRouteStopQr(decoded);
-    setFeedback(res);
-  };
-
-  const handleManualSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const res = await scanRouteStopQr(manualCode);
-    setFeedback(res);
-    if (res.ok) {
-      setManualCode('');
-    }
-  };
-
-  const handleTapStopScan = async (qrStopCode: string) => {
-    setScanningStopCode(qrStopCode);
-    const dataUrl =
-      qrDataUrlsRef.current[qrStopCode] || (await generateStopQrDataUrl(qrStopCode));
-    const decoded = (await decodeQrFromDataUrl(dataUrl)) || qrStopCode;
-    setManualCode(decoded);
-    const res = await scanRouteStopQr(decoded);
-    setFeedback(res);
-    setScanningStopCode(null);
-    if (res.ok) {
-      setManualCode('');
+    if (scanInFlight.current) return;
+    scanInFlight.current = true;
+    stopCamera();
+    try {
+      const decoded = await decodeQrFromFile(file);
+      if (!decoded) {
+        setFeedback({
+          ok: false,
+          message: t('qrImageNoCodeMsg'),
+        });
+        return;
+      }
+      const res = await scanRouteStopQr(decoded);
+      setFeedback(res);
+    } catch {
+      setFeedback({ ok: false, message: 'The image could not be read. Choose a clear photo of the QR tag.' });
+    } finally {
+      scanInFlight.current = false;
     }
   };
 
-  if (!activeRoute) return <p role="status">No collection route is assigned.</p>;
+  if (!activeRoute) return (
+    <MobilePortalShell portal="driver" title={t('stopQrTitle')} subtitle={driverLabel} activeTab="scan">
+      <p role="status">No collection route is assigned to your vehicle.</p>
+    </MobilePortalShell>
+  );
 
+  const nextUnvisitedStop = activeRoute.stops.find(stop => !stop.visitedAtIst);
   const visitedCount = activeRoute.stops.filter((s) => Boolean(s.visitedAtIst)).length;
-  const nextUnvisitedStop = activeRoute.stops.find((s) => !s.visitedAtIst);
 
   return (
     <MobilePortalShell
@@ -414,7 +362,7 @@ export const DriverQrScannerScreen: React.FC = () => {
                     </span>
                     <p className="text-body-sm text-on-navy-container">
                       {nextUnvisitedStop
-                        ? `${t('nextPrefix')} ${nextUnvisitedStop.stopName} (${nextUnvisitedStop.qrStopCode})`
+                        ? `${t('nextPrefix')} ${nextUnvisitedStop.stopName}`
                         : t('allStopsVerifiedMsg')}
                     </p>
                   </div>
@@ -427,7 +375,7 @@ export const DriverQrScannerScreen: React.FC = () => {
                     <span className="absolute top-0 right-0 w-5 h-5 border-t-2 border-r-2 border-success-container rounded-tr" />
                     <span className="absolute bottom-0 left-0 w-5 h-5 border-b-2 border-l-2 border-success-container rounded-bl" />
                     <span className="absolute bottom-0 right-0 w-5 h-5 border-b-2 border-r-2 border-success-container rounded-br" />
-                    {(cameraActive || scanningStopCode) && (
+                    {cameraActive && (
                       <span className="absolute left-1 right-1 top-1/2 h-0.5 bg-success-container animate-pulse shadow-sm" />
                     )}
                   </div>
@@ -441,29 +389,7 @@ export const DriverQrScannerScreen: React.FC = () => {
               )}
             </div>
 
-            {/* Manual / Fallback Pole Code Form */}
-            <form onSubmit={handleManualSubmit} className="p-4 flex flex-col gap-2.5">
-              <label htmlFor="qr-stop-code-input" className="font-label text-label-md text-navy">
-                {t('poleQrEntryLabel')}
-              </label>
-              <div className="flex gap-2">
-                <input
-                  id="qr-stop-code-input"
-                  type="text"
-                  value={manualCode}
-                  onChange={(e) => setManualCode(e.target.value)}
-                  placeholder={nextUnvisitedStop?.qrStopCode || 'NMC-QR-W04-04'}
-                  className="flex-1 min-w-0 px-3 py-2.5 rounded border border-light-outline-variant bg-light-surface-container-low font-mono text-body-md text-navy uppercase focus:outline-none focus:border-light-primary"
-                />
-                <button
-                  type="submit"
-                  className="px-4 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container shrink-0"
-                >
-                  {t('markVisitedBtn')}
-                </button>
-              </div>
-              <p className="text-body-sm text-light-on-surface-variant">{t('qrScannerHelp')}</p>
-            </form>
+            <p className="p-4 text-body-sm">Scan the printed QR at the stop or upload a photo of the tag.</p>
           </section>
         </div>
 
@@ -489,7 +415,6 @@ export const DriverQrScannerScreen: React.FC = () => {
             <div className="flex flex-col gap-2.5">
               {activeRoute.stops.map((stop, idx) => {
                 const isVisited = Boolean(stop.visitedAtIst);
-                const isScanning = scanningStopCode === stop.qrStopCode;
                 return (
                   <article
                     key={stop.id}
@@ -500,16 +425,11 @@ export const DriverQrScannerScreen: React.FC = () => {
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <RealQrPlate
-                        code={stop.qrStopCode}
-                        onDataUrlReady={(c, url) => {
-                          qrDataUrlsRef.current[c] = url;
-                        }}
-                      />
+
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-1.5">
                           <span className="font-mono text-[11px] font-semibold text-light-primary">
-                            #{idx + 1} · {stop.qrStopCode}
+                            #{idx + 1}
                           </span>
                         </div>
                         <h3 className="font-title text-title-sm text-navy truncate">{stop.stopName}</h3>
@@ -525,26 +445,7 @@ export const DriverQrScannerScreen: React.FC = () => {
                       </div>
                     </div>
 
-                    {isVisited ? (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm shrink-0">
-                        <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
-                          check_circle
-                        </span>
-                        <span>{t('visitedBadge')}</span>
-                      </span>
-                    ) : (
-                      <button
-                        type="button"
-                        disabled={isScanning}
-                        onClick={() => void handleTapStopScan(stop.qrStopCode)}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[38px] rounded bg-light-primary text-light-on-primary font-label text-label-sm hover:bg-light-primary-container disabled:opacity-60 shrink-0"
-                      >
-                        <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                          qr_code_scanner
-                        </span>
-                        <span>{isScanning ? t('scanningLabel') : t('scanQrBtn')}</span>
-                      </button>
-                    )}
+                    {isVisited ? <span>{t('visitedBadge')}</span> : <span>Awaiting scan</span>}
                   </article>
                 );
               })}

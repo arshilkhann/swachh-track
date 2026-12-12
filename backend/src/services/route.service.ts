@@ -3,7 +3,7 @@ import { formatIstTimeOnly } from '../constants';
 import { AuthContext } from '../middlewares/auth.middleware';
 import { auditRepository } from '../repositories/audit.repository';
 import { routeRepository } from '../repositories/route.repository';
-import { BadRequestError, NotFoundError } from '../utils/errors';
+import { BadRequestError, ForbiddenError, NotFoundError } from '../utils/errors';
 import { notificationService } from './notification.service';
 
 function haversineDistanceKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
@@ -17,12 +17,8 @@ function haversineDistanceKm(lat1: number, lon1: number, lat2: number, lon2: num
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
-function extractQrStopCode(rawInput: string): string | null {
-  const trimmed = rawInput.trim();
-  if (!trimmed) return null;
-  const match = trimmed.toUpperCase().match(/NMC-QR-[A-Z0-9-]+/);
-  if (match) return match[0];
-  return trimmed.toUpperCase();
+function publicRoute<T extends { stops: Array<{ qrStopCode: string }> }>(route: T) {
+  return { ...route, stops: route.stops.map(stop => ({ ...stop, qrStopCode: '' })) };
 }
 
 export const routeService = {
@@ -38,7 +34,10 @@ export const routeService = {
         pinnedStopsByRoute[p.routeId] = p.stopId;
       }
 
-      return { routes, pinnedStopsByRoute };
+      const visibleRoutes = auth.role === 'DRIVER'
+        ? routes.filter(route => route.vehicleReg === auth.vehicleNumber)
+        : routes;
+      return { routes: visibleRoutes.map(publicRoute), pinnedStopsByRoute };
     });
   },
 
@@ -84,6 +83,9 @@ export const routeService = {
       const route = await routeRepository.findRouteById(tx, auth.tenantId, routeId);
       if (!route) throw new NotFoundError('Route not found');
 
+      if (auth.role === 'DRIVER' && route.vehicleReg !== auth.vehicleNumber) {
+        throw new ForbiddenError('This route is assigned to a different vehicle');
+      }
       let closestIdx = route.currentStopIndex;
       let minDist = Infinity;
       route.stops.forEach((st, idx) => {
@@ -98,7 +100,7 @@ export const routeService = {
       const nextIdx = minDist <= 0.45 ? closestIdx : route.currentStopIndex;
       const etaMinutes = nextIdx >= maxIdx ? 0 : Math.max(2, (maxIdx - nextIdx) * 3);
 
-      return routeRepository.updateRouteProgress(tx, auth.tenantId, routeId, {
+      const updated = await routeRepository.updateRouteProgress(tx, auth.tenantId, routeId, {
         currentLat: Number(lat.toFixed(5)),
         currentLng: Number(lng.toFixed(5)),
         currentStopIndex: nextIdx,
@@ -106,13 +108,14 @@ export const routeService = {
         liveGpsActive: true,
         lastPingIst: formatIstTimeOnly(),
       });
+      return updated && publicRoute(updated);
     });
   },
 
   async scanStopQr(auth: AuthContext, rawQrCode: string, requestId?: string) {
-    const normalized = extractQrStopCode(rawQrCode);
-    if (!normalized) {
-      throw new BadRequestError('Enter or scan a valid NMC stop QR tag code');
+    const normalized = rawQrCode.trim().toUpperCase();
+    if (!/^NMC-QR-[A-Z0-9-]+$/.test(normalized)) {
+      throw new BadRequestError('Scan a valid NMC stop QR tag');
     }
 
     return runWithTenant(auth.tenantId, async (tx) => {
@@ -121,14 +124,28 @@ export const routeService = {
         throw new NotFoundError(`Unrecognized NMC stop QR code "${normalized}"`);
       }
 
+      if (stop.route.vehicleReg !== auth.vehicleNumber) {
+        throw new ForbiddenError('This stop is assigned to a different vehicle');
+      }
       const visitedAtIst = formatIstTimeOnly();
-      await routeRepository.markStopVisited(
+      const recorded = await routeRepository.markStopVisited(
         tx,
         auth.tenantId,
         stop.id,
         visitedAtIst,
         auth.name
       );
+
+      if (!recorded) {
+        const existing = await routeRepository.findStopByQrCode(tx, auth.tenantId, normalized);
+        return {
+          routeCode: stop.route.routeCode,
+          stopName: stop.stopName,
+          visitedAtIst: existing?.visitedAtIst,
+          alreadyVisited: true,
+          route: publicRoute(existing?.route ?? stop.route),
+        };
+      }
 
       const maxIdx = stop.route.stops.length - 1;
       const stopIdx = stop.route.stops.findIndex((s) => s.id === stop.id);
@@ -163,7 +180,8 @@ export const routeService = {
         routeCode: stop.route.routeCode,
         stopName: stop.stopName,
         visitedAtIst,
-        route: updatedRoute,
+        alreadyVisited: false,
+        route: publicRoute(updatedRoute ?? stop.route),
       };
     });
   },

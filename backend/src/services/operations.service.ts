@@ -365,6 +365,10 @@ export const operationsService = {
         );
       }
 
+      if (!target.evidences.some(evidence => evidence.kind === 'AFTER')) {
+        throw new UnprocessableError('Upload completion evidence before verifying this complaint');
+      }
+
       const updatedCount = await complaintRepository.updateComplaintConditional(tx, {
         tenantId: auth.tenantId,
         complaintId: target.id,

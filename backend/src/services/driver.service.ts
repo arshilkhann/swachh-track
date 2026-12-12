@@ -84,7 +84,7 @@ export const driverService = {
   async submitCompletionEvidence(
     auth: AuthContext,
     complaintId: string,
-    input: { evidenceId?: string; photoName?: string; photoMeta?: string; note: string },
+    input: { evidenceId: string; photoName?: string; photoMeta?: string; note: string },
     requestId?: string
   ) {
     const result = await runWithTenant(auth.tenantId, async (tx) => {
@@ -99,23 +99,21 @@ export const driverService = {
         );
       }
 
-      if (input.evidenceId) {
-        const ev = await evidenceRepository.findByIdWithComplaint(
-          tx,
-          auth.tenantId,
-          input.evidenceId
-        );
-        if (!ev || ev.uploadedById !== auth.userId) {
-          throw new BadRequestError('Invalid completion evidence attachment', 'INVALID_EVIDENCE');
-        }
-        await evidenceRepository.linkToComplaint(
-          tx,
-          auth.tenantId,
-          ev.id,
-          target.id,
-          'AFTER'
-        );
+      const ev = await evidenceRepository.findByIdWithComplaint(
+        tx,
+        auth.tenantId,
+        input.evidenceId
+      );
+      if (!ev || ev.uploadedById !== auth.userId || ev.kind !== 'AFTER' || (ev.complaintId && ev.complaintId !== target.id)) {
+        throw new BadRequestError('Invalid completion evidence attachment', 'INVALID_EVIDENCE');
       }
+      await evidenceRepository.linkToComplaint(
+        tx,
+        auth.tenantId,
+        ev.id,
+        target.id,
+        'AFTER'
+      );
 
       const updatedCount = await complaintRepository.updateComplaintConditional(tx, {
         tenantId: auth.tenantId,

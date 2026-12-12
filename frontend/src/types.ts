@@ -128,6 +128,7 @@ export interface ComplaintRecord {
   assignedDriverId?: string;
   assignedDriverName?: string;
   assignedVehicle?: string;
+  internalNotes?: string;
   driverCompletionNote?: string;
   blockerNote?: string;
   returnReason?: string;

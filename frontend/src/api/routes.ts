@@ -16,7 +16,7 @@ interface ApiStop {
   visitedByDriver?: string;
 }
 
-interface ApiRoute {
+export interface ApiRoute {
   id: string;
   routeCode: string;
   wardArea: string;
@@ -55,7 +55,7 @@ function mapStop(s: ApiStop): VehicleRouteStop {
   };
 }
 
-function mapRoute(r: ApiRoute): ScheduledVehicleRoute {
+export function mapRoute(r: ApiRoute): ScheduledVehicleRoute {
   return {
     id: r.id,
     routeCode: r.routeCode,

@@ -985,6 +985,21 @@ describe('Swachh Track API End-to-End Security & Workflow Suite', () => {
       .post(`/api/v1/driver/tasks/${cmpId}/evidence`)
       .set('Authorization', `Bearer ${driverA}`)
       .send({ photoName: 'done.jpg', note: 'Cleared after road reopened.' })
+      .expect(400);
+
+    const evidence = await request(app)
+      .post('/api/v1/evidence/upload')
+      .set('Authorization', `Bearer ${driverA}`)
+      .field('kind', 'AFTER')
+      .attach('file', Buffer.from([137, 80, 78, 71, 13, 10, 26, 10, 1, 2, 3, 4]), {
+        filename: 'done.png', contentType: 'image/png',
+      })
+      .expect(201);
+
+    await request(app)
+      .post(`/api/v1/driver/tasks/${cmpId}/evidence`)
+      .set('Authorization', `Bearer ${driverA}`)
+      .send({ evidenceId: evidence.body.data.evidence.id, note: 'Cleared after road reopened.' })
       .expect(200);
 
     // Supervisor returns work for insufficient evidence -> back to IN_PROGRESS

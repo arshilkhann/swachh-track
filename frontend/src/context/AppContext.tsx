@@ -30,7 +30,7 @@ import {
   clearNotificationsApi,
 } from '../api/notifications';
 import {
-  getQueueApi,
+  listOperationsComplaints,
   reviewComplaintApi,
   assignComplaintApi,
   rejectComplaintApi,
@@ -85,7 +85,6 @@ import {
 } from '../types';
 import { detectGarbageHotspots, haversineDistanceKm } from '../utils/geo';
 import { maskMobileNumber } from '../utils/masking';
-import { extractQrStopCode } from '../utils/qrHelper';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -209,7 +208,8 @@ interface AppContextValue {
   submitComplaint: (input: SubmitComplaintInput) => Promise<ComplaintRecord>;
   refreshComplaints: () => Promise<void>;
   deleteCitizenComplaint: (complaintId: string) => Promise<boolean>;
-  assignComplaint: (complaintId: string, input: { priority: PriorityLevel; driverId: string; vehicleId: string }) => Promise<void>;
+  assignComplaint: (complaintId: string, input: { priority: PriorityLevel; driverId: string; vehicleId: string; reason?: string }) => Promise<void>;
+  reviewComplaint: (id: string, priority: PriorityLevel, internalNote?: string) => Promise<void>;
   rejectComplaint: (complaintId: string, reason: string) => Promise<void>;
   startDriverTask: (complaintId: string) => Promise<void>;
   submitDriverEvidence: (complaintId: string, input: { photoFile?: File | null; photoUrl: string; photoName: string; photoMeta: string; note: string }) => Promise<void>;
@@ -239,6 +239,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [lang, setLangState] = useState<Language>(loadLang);
 
   // Auth
+  const complaintRevision = useRef(0);
   const [currentUser, setCurrentUser] = useState<UserAccount | null>(null);
   const [startupError, setStartupError] = useState<string | null>(null);
   const [isBootstrapping, setIsBootstrapping] = useState(true);
@@ -308,7 +309,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     nextRoute: ScreenRoute,
     options?: { complaintId?: string; authMode?: 'signin' | 'register' }
   ) => {
-    if (options?.complaintId) setSelectedComplaintId(options.complaintId);
+    if (options?.complaintId || nextRoute === 'supervisor-review' || nextRoute === 'supervisor-verify') {
+      setSelectedComplaintId(options?.complaintId ?? '');
+    }
     if (options?.authMode)    setAuthInitialMode(options.authMode);
     setRoute(nextRoute);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -318,7 +321,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setStartupError(null);
     const complaintsForRole = role === 'CITIZEN' ? listComplaintsApi()
       : role === 'DRIVER' ? listDriverTasksApi()
-      : getQueueApi().then(result => result.complaints);
+      : listOperationsComplaints();
     const loads = [
       fetchBootstrapApi(role !== 'ADMIN').then(({ wards, vehicles, schedules }) => {
         setWards(wards);
@@ -388,6 +391,43 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    const role = currentUser?.role;
+    if (route === 'auth' || route === 'landing' || (role !== 'DRIVER' && role !== 'SUPERVISOR')) return;
+    let active = true;
+    let busy = false;
+    const refresh = async () => {
+      if (busy) return;
+      busy = true;
+      const revision = complaintRevision.current;
+      try {
+        const [records, events, alerts] = await Promise.all([
+          role === 'DRIVER' ? listDriverTasksApi() : listOperationsComplaints(),
+          listEventsApi(),
+          listNotificationsApi(),
+        ]);
+        if (active && revision === complaintRevision.current) {
+          setComplaints(records);
+          setEventRequests(events);
+          setNotifications(alerts);
+          setStartupError(null);
+        }
+      } catch {
+        if (active) setStartupError('Could not refresh portal data. The displayed records may be out of date.');
+      } finally {
+        busy = false;
+      }
+    };
+    void refresh();
+    const timer = window.setInterval(refresh, 20000);
+    window.addEventListener('focus', refresh);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      window.removeEventListener('focus', refresh);
+    };
+  }, [currentUser?.id, currentUser?.role, route]);
 
   // ── Hotspots (computed) ───────────────────────────────────────────────────
   const detectedHotspots = useMemo(
@@ -637,62 +677,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const scanRouteStopQr = async (
     qrCode: string
   ): Promise<{ ok: boolean; message: string; routeCode?: string; stopName?: string; visitedAtIst?: string }> => {
-    // Try the backend first
     try {
       const result = await scanQrApi(qrCode);
-      // Update local route state
-      const normalized = extractQrStopCode(qrCode);
-      if (normalized) {
-        const visitedAt = result.visitedAtIst ?? formatIstTimeOnly();
-        setVehicleRoutes((prev) =>
-          prev.map((r) => {
-            const idx = r.stops.findIndex((s) => s.qrStopCode.toUpperCase() === normalized);
-            if (idx < 0) return r;
-            return {
-              ...r,
-              currentStopIndex: Math.max(r.currentStopIndex, idx),
-              stops: r.stops.map((st, i) =>
-                i === idx
-                  ? { ...st, visitedAtIst: visitedAt, visitedByDriver: currentUser?.name ?? 'Driver' }
-                  : st
-              ),
-            };
-          })
-        );
-      }
-      return { ok: true, message: `${result.stopName} marked visited.`, ...result };
-    } catch {
-      // Fallback: local-only processing
-      const normalized = extractQrStopCode(qrCode);
-      if (!normalized) {
-        return { ok: false, message: 'Enter or scan a valid NMC stop QR tag code (e.g. NMC-QR-W04-04).' };
-      }
-      let matchedRoute: ScheduledVehicleRoute | undefined;
-      let matchedStopIdx = -1;
-      for (const r of vehicleRoutes) {
-        const idx = r.stops.findIndex((s) => s.qrStopCode.toUpperCase() === normalized);
-        if (idx >= 0) { matchedRoute = r; matchedStopIdx = idx; break; }
-      }
-      if (!matchedRoute || matchedStopIdx < 0) {
-        return { ok: false, message: `Unrecognized NMC stop QR code "${normalized}". Verify and retry.` };
-      }
-      const targetStop = matchedRoute.stops[matchedStopIdx];
-      const visitedAtIst = formatIstTimeOnly();
-      setVehicleRoutes((prev) =>
-        prev.map((r) => {
-          if (r.id !== matchedRoute!.id) return r;
-          return {
-            ...r,
-            currentStopIndex: Math.max(r.currentStopIndex, matchedStopIdx),
-            stops: r.stops.map((st, i) =>
-              i === matchedStopIdx
-                ? { ...st, visitedAtIst, visitedByDriver: currentUser?.name ?? 'Driver' }
-                : st
-            ),
-          };
-        })
-      );
-      return { ok: true, message: `${targetStop.stopName} marked visited (${visitedAtIst}).`, routeCode: matchedRoute.routeCode, stopName: targetStop.stopName, visitedAtIst };
+      setVehicleRoutes(prev => prev.map(route => route.id === result.route.id ? result.route : route));
+      const message = result.alreadyVisited
+        ? `${result.stopName} was already verified at ${result.visitedAtIst}.`
+        : `${result.stopName} marked visited.`;
+      return { ok: true, message, ...result };
+    } catch (error: unknown) {
+      const message = (error as { response?: { data?: { message?: string } } }).response?.data?.message;
+      return { ok: false, message: message ?? 'Could not verify the stop. Check your connection and scan again.' };
     }
   };
 
@@ -777,39 +771,44 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   // ── Supervisor operations ─────────────────────────────────────────────────
   const refreshQueue = async () => {
-    try {
-      const { complaints: list } = await getQueueApi({ limit: 50 });
-      setComplaints((prev) => {
-        const ids = new Set(list.map((c) => c.id));
-        return [...list, ...prev.filter((c) => !ids.has(c.id))];
-      });
-    } catch { /* ignore */ }
+    setComplaints(await listOperationsComplaints());
+  };
+
+  const reviewComplaint = async (id: string, priority: PriorityLevel, internalNote?: string) => {
+    const updated = await reviewComplaintApi(id, { priority, internalNote, moveToUnderReview: true });
+    complaintRevision.current += 1;
+    setComplaints(prev => prev.map(complaint => complaint.id === id ? updated : complaint));
   };
 
   const assignComplaint = async (
     complaintId: string,
-    input: { priority: PriorityLevel; driverId: string; vehicleId: string }
+    input: { priority: PriorityLevel; driverId: string; vehicleId: string; reason?: string }
   ) => {
     const updated = await assignComplaintApi(complaintId, {
       driverId: input.driverId,
       vehicleId: input.vehicleId,
       priority: input.priority,
+      reason: input.reason,
     });
+    complaintRevision.current += 1;
     setComplaints((prev) => prev.map((c) => (c.id === complaintId ? updated : c)));
   };
 
   const rejectComplaint = async (complaintId: string, reason: string) => {
     const updated = await rejectComplaintApi(complaintId, reason);
+    complaintRevision.current += 1;
     setComplaints((prev) => prev.map((c) => (c.id === complaintId ? updated : c)));
   };
 
   const approveVerification = async (complaintId: string) => {
     const updated = await verifyComplaintApi(complaintId);
+    complaintRevision.current += 1;
     setComplaints((prev) => prev.map((c) => (c.id === complaintId ? updated : c)));
   };
 
   const returnVerification = async (complaintId: string, reason: string) => {
     const updated = await returnComplaintApi(complaintId, reason);
+    complaintRevision.current += 1;
     setComplaints((prev) => prev.map((c) => (c.id === complaintId ? updated : c)));
   };
 
@@ -826,6 +825,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const startDriverTask = async (complaintId: string) => {
     const updated = await startDriverTaskApi(complaintId);
+    complaintRevision.current += 1;
     setComplaints((prev) => prev.map((c) => (c.id === complaintId ? updated : c)));
   };
 
@@ -839,11 +839,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       evidenceId: evidence.id,
       note: input.note,
     });
+    complaintRevision.current += 1;
     setComplaints((prev) => prev.map((c) => (c.id === complaintId ? updated : c)));
   };
 
   const reportDriverBlocker = async (complaintId: string, reason: string) => {
     const updated = await reportDriverBlockerApi(complaintId, reason);
+    complaintRevision.current += 1;
     setComplaints((prev) => prev.map((c) => (c.id === complaintId ? updated : c)));
   };
 
@@ -868,7 +870,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       wasteType: input.wasteType,
       ward: input.ward,
       areaAddress: input.areaAddress,
-      assignedVehicleReg: input.vehicleReg,
+      vehicleReg: input.vehicleReg,
       notes: input.notes,
     });
     setEventRequests((prev) => [event, ...prev]);
@@ -876,17 +878,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const approveEventVehicle = async (eventId: string, vehicleReg: string, driverId: string) => {
-    const updated = await approveEventApi(eventId, { assignedVehicleReg: vehicleReg, assignedDriverId: driverId });
+    const updated = await approveEventApi(eventId, { vehicleReg, driverId });
+    complaintRevision.current += 1;
     setEventRequests((prev) => prev.map((r) => (r.id === eventId ? updated : r)));
   };
 
   const declineEventVehicle = async (eventId: string, reason: string) => {
     const updated = await declineEventApi(eventId, reason);
+    complaintRevision.current += 1;
     setEventRequests((prev) => prev.map((r) => (r.id === eventId ? updated : r)));
   };
 
   const completeEventVehicle = async (eventId: string) => {
     const updated = await completeEventApi(eventId);
+    complaintRevision.current += 1;
     setEventRequests((prev) => prev.map((r) => (r.id === eventId ? updated : r)));
   };
 
@@ -1008,6 +1013,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         refreshComplaints,
         deleteCitizenComplaint,
         assignComplaint,
+        reviewComplaint,
         rejectComplaint,
         startDriverTask,
         submitDriverEvidence,

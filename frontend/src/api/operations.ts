@@ -25,6 +25,17 @@ export async function getQueueApi(params?: {
   };
 }
 
+export async function listOperationsComplaints() {
+  const query = { status: 'ALL', limit: 100 };
+  const first = await getQueueApi(query);
+  const complaints = new Map(first.complaints.map(complaint => [complaint.id, complaint]));
+  for (let page = 2; page <= first.meta.totalPages; page += 1) {
+    const result = await getQueueApi({ ...query, page });
+    for (const complaint of result.complaints) complaints.set(complaint.id, complaint);
+  }
+  return [...complaints.values()];
+}
+
 export async function reviewComplaintApi(
   complaintId: string,
   input: { priority: PriorityLevel; internalNote?: string; moveToUnderReview?: boolean }
@@ -35,7 +46,7 @@ export async function reviewComplaintApi(
 
 export async function assignComplaintApi(
   complaintId: string,
-  input: { driverId: string; vehicleId: string; priority?: PriorityLevel }
+  input: { driverId: string; vehicleId: string; priority?: PriorityLevel; reason?: string }
 ): Promise<ComplaintRecord> {
   const { data } = await api.post(`/operations/complaints/${complaintId}/assign`, input);
   return mapApiComplaintToRecord(data.data.complaint);

@@ -73,7 +73,7 @@ export async function createEventApi(input: {
   wasteType: string;
   ward: string;
   areaAddress: string;
-  assignedVehicleReg: string;
+  vehicleReg: string;
   notes?: string;
 }): Promise<EventPickupRequest> {
   const { data } = await api.post('/events', input);
@@ -82,7 +82,7 @@ export async function createEventApi(input: {
 
 export async function approveEventApi(
   eventId: string,
-  input: { assignedVehicleReg: string; assignedDriverId?: string }
+  input: { vehicleReg: string; driverId: string }
 ): Promise<EventPickupRequest> {
   const { data } = await api.post(`/events/${eventId}/approve`, input);
   return mapEvent(data.data.event);

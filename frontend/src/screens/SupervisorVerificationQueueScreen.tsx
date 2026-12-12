@@ -1,8 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ResilientImage } from '../components/ResilientImage';
 import { StaffSidebarShell } from '../components/StaffSidebarShell';
 import { StatusBadge } from '../components/StatusBadge';
-import { STITCH_IMAGES } from '../constants/assets';
 import { useApp } from '../context/AppContext';
 
 export const SupervisorVerificationQueueScreen: React.FC = () => {
@@ -19,13 +18,20 @@ export const SupervisorVerificationQueueScreen: React.FC = () => {
   const activeItem =
     pendingList.find((c) => c.id === selectedComplaintId) || pendingList[0] || null;
 
+  const [busy, setBusy] = useState(false);
   const [returnReason, setReturnReason] = useState('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
-  const handleApprove = async () => {
-    if (!activeItem) return;
+  useEffect(() => {
+    setReturnReason('');
     setErrorMsg(null);
+  }, [activeItem?.id]);
+
+  const handleApprove = async () => {
+    if (!activeItem || !activeItem.afterPhotoUrl || busy) return;
+    setErrorMsg(null);
+    setBusy(true);
     try {
       await approveVerification(activeItem.id);
       setToastMsg(
@@ -36,6 +42,8 @@ export const SupervisorVerificationQueueScreen: React.FC = () => {
         (err as { response?: { data?: { message?: string } } })?.response?.data?.message
         ?? 'Failed to approve. Please try again.'
       );
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -46,6 +54,7 @@ export const SupervisorVerificationQueueScreen: React.FC = () => {
       return;
     }
     setErrorMsg(null);
+    setBusy(true);
     try {
       await returnVerification(activeItem.id, returnReason);
       setReturnReason('');
@@ -57,6 +66,8 @@ export const SupervisorVerificationQueueScreen: React.FC = () => {
         (err as { response?: { data?: { message?: string } } })?.response?.data?.message
         ?? 'Failed to return. Please try again.'
       );
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -113,7 +124,7 @@ export const SupervisorVerificationQueueScreen: React.FC = () => {
               <p className="text-body-md text-light-on-surface-variant mt-1">
                 {activeItem.categoryLabel} · {activeItem.ward.split(' — ')[0]} ({activeItem.area}) ·{' '}
                 {t('driverLabel')} {activeItem.assignedDriverName || 'Driver'} (
-                {activeItem.assignedVehicle || 'MH-15-GV-4821'})
+                {activeItem.assignedVehicle || '—'})
               </p>
             </div>
           </div>
@@ -126,12 +137,11 @@ export const SupervisorVerificationQueueScreen: React.FC = () => {
               </figcaption>
               <ResilientImage
                 src={activeItem.beforePhotoUrl}
-                fallbackSrc={STITCH_IMAGES.complaintOverflowBin.fallback}
                 alt="Before cleanup citizen photo"
                 className="w-full h-56 object-cover rounded border border-light-outline-variant"
               />
               <p className="text-body-sm text-light-on-surface-variant font-mono text-mono-sm tabular-nums">
-                GPS: {activeItem.latitude || '19.9841'}° N, {activeItem.longitude || '73.7682'}° E ·{' '}
+                {activeItem.latitude && activeItem.longitude ? `Complaint GPS: ${activeItem.latitude}, ${activeItem.longitude} · ` : ''}
                 {activeItem.submittedAtIst}
               </p>
             </figure>
@@ -141,14 +151,13 @@ export const SupervisorVerificationQueueScreen: React.FC = () => {
                 {t('fig_after')}
               </figcaption>
               <ResilientImage
-                src={activeItem.afterPhotoUrl || STITCH_IMAGES.evidenceClearedSite.primary}
-                fallbackSrc={STITCH_IMAGES.evidenceClearedSite.fallback}
+                src={activeItem.afterPhotoUrl ?? ""}
                 alt="After cleanup driver evidence photo"
                 className="w-full h-56 object-cover rounded border border-success/40"
               />
               <p className="text-body-sm text-success font-mono text-mono-sm tabular-nums">
                 GPS: {activeItem.latitude || '19.9841'}° N, {activeItem.longitude || '73.7682'}° E ·{' '}
-                {activeItem.afterPhotoMeta || '04 Dec 2026, 12:10 IST'}
+                {activeItem.afterPhotoMeta || (activeItem.afterPhotoUrl ? 'No photo metadata available' : 'No completion photo uploaded')}
               </p>
             </figure>
           </div>
@@ -184,6 +193,7 @@ export const SupervisorVerificationQueueScreen: React.FC = () => {
               <button
                 type="button"
                 onClick={handleReturn}
+                disabled={busy || returnReason.trim().length < 3}
                 className="px-4 py-2.5 rounded border border-light-error text-light-error font-label text-label-lg hover:bg-light-error-container/30"
               >
                 {t('btn_return')}
@@ -191,6 +201,7 @@ export const SupervisorVerificationQueueScreen: React.FC = () => {
               <button
                 type="button"
                 onClick={handleApprove}
+                disabled={busy || !activeItem.afterPhotoUrl}
                 className="px-5 py-2.5 rounded bg-success text-on-success font-label text-label-lg hover:opacity-95"
               >
                 {t('btn_approve')}
