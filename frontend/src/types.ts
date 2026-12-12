@@ -74,7 +74,7 @@ export interface VehicleRecord {
   registration: string;
   type: string;
   zone: string;
-  status: 'Active' | 'Maintenance';
+  status: 'Active' | 'Maintenance' | 'Inactive';
 }
 
 export interface CollectionSchedule {

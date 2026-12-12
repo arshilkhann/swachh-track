@@ -1,7 +1,7 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { StaffSidebarShell } from '../components/StaffSidebarShell';
 import { useApp } from '../context/AppContext';
-import { getWasteTypeMeta } from '../data/seedData';
+import { exportReportCsvApi, fetchReportSummaryApi, type ReportSummary } from '../api/reports';
 import { ComplaintStatus } from '../types';
 
 export const AdminReportsScreen: React.FC = () => {
@@ -23,119 +23,53 @@ export const AdminReportsScreen: React.FC = () => {
     return Array.from(map.entries());
   }, [complaints]);
 
-  const filteredComplaints = useMemo(() => {
-    return complaints.filter((c) => {
-      if (dateRange === 'dec' && !c.submittedDateShort.includes('Dec 2026')) {
-        return false;
-      }
-      if (dateRange === '7d' && c.submittedDateShort.includes('29 Nov')) {
-        return false;
-      }
-      if (wardFilter !== 'ALL' && !c.ward.startsWith(wardFilter)) {
-        return false;
-      }
-      if (categoryFilter !== 'ALL' && c.categoryKey !== categoryFilter) {
-        return false;
-      }
-      if (statusFilter !== 'ALL' && c.status !== (statusFilter as ComplaintStatus)) {
-        return false;
-      }
-      return true;
+  const filters = useMemo(() => ({
+    fromDate: dateRange === 'dec' ? '2026-12-01T00:00:00+05:30'
+      : new Date(Date.now() - (dateRange === '7d' ? 7 : 30) * 86400000).toISOString(),
+    toDate: dateRange === 'dec' ? '2026-12-31T23:59:59.999+05:30' : undefined,
+    ward: wardFilter === 'ALL' ? undefined : wardFilter,
+    categoryKey: categoryFilter === 'ALL' ? undefined : categoryFilter,
+    status: statusFilter === 'ALL' ? undefined : statusFilter,
+  }), [dateRange, wardFilter, categoryFilter, statusFilter]);
+  const [summary, setSummary] = useState<ReportSummary | null>(null);
+  const [reportError, setReportError] = useState('');
+
+  useEffect(() => {
+    let current = true;
+    setSummary(null);
+    setReportError('');
+    fetchReportSummaryApi(filters).then(result => {
+      if (current) setSummary(result);
+    }).catch(() => {
+      if (current) setReportError('The report could not be loaded.');
     });
-  }, [complaints, dateRange, wardFilter, categoryFilter, statusFilter]);
+    return () => { current = false; };
+  }, [filters]);
 
-  const totalCount = filteredComplaints.length;
-  const nonRejected = filteredComplaints.filter((c) => c.status !== 'REJECTED');
-  const assignedOrBeyond = nonRejected.filter((c) =>
-    ['ASSIGNED', 'IN_PROGRESS', 'PENDING_VERIFICATION', 'RESOLVED'].includes(c.status)
-  );
-  const assignmentCoverage =
-    nonRejected.length > 0
-      ? `${((assignedOrBeyond.length / nonRejected.length) * 100).toFixed(1)}%`
-      : '0.0%';
-  const resolvedCount = filteredComplaints.filter((c) => c.status === 'RESOLVED').length;
-  const medianAssignTime = totalCount === 0 ? '—' : totalCount <= 2 ? '1.4 hrs' : '1.8 hrs';
+  const totalCount = summary?.totalCount ?? 0;
+  const resolvedCount = summary?.resolvedCount ?? 0;
+  const assignmentCoverage = summary ? `${summary.assignmentCoveragePct}%` : '—';
+  const medianMinutes = summary?.medianTimeToAssignMinutes;
+  const medianAssignTime = medianMinutes == null ? '—' : `${medianMinutes} min`;
+  const wardBreakdown = (summary?.byWard ?? []).map(({ ward, count }, _, rows) => ({
+    label: ward, count, pct: Math.round(100 * count / Math.max(1, rows[0].count)),
+  }));
+  const categoryBreakdown = (summary?.byCategory ?? []).map(({ category, count }, _, rows) => ({
+    label: category, count, pct: Math.round(100 * count / Math.max(1, rows[0].count)),
+  }));
 
-  const wardBreakdown = useMemo(() => {
-    const counts = new Map<string, number>();
-    filteredComplaints.forEach((c) => {
-      counts.set(c.ward, (counts.get(c.ward) ?? 0) + 1);
-    });
-    const entries = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
-    const maxVal = Math.max(1, ...entries.map(([, v]) => v));
-    return entries.map(([label, count]) => ({
-      label,
-      count,
-      pct: Math.round((count / maxVal) * 100),
-    }));
-  }, [filteredComplaints]);
-
-  const categoryBreakdown = useMemo(() => {
-    const counts = new Map<string, number>();
-    filteredComplaints.forEach((c) => {
-      counts.set(c.categoryLabel, (counts.get(c.categoryLabel) ?? 0) + 1);
-    });
-    const entries = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
-    const maxVal = Math.max(1, ...entries.map(([, v]) => v));
-    return entries.map(([label, count]) => ({
-      label,
-      count,
-      pct: Math.round((count / maxVal) * 100),
-    }));
-  }, [filteredComplaints]);
-
-  const handleExportCsv = () => {
-    const headers = [
-      'Reference',
-      'Submitted (IST)',
-      'Category',
-      'Waste Type',
-      'Ward',
-      'Area',
-      'Zone',
-      'Priority',
-      'Status',
-      'Assigned Driver',
-      'Vehicle',
-    ];
-    const escapeCell = (val: string | undefined) => {
-      const safe = (val ?? '').replace(/"/g, '""');
-      return `"${safe}"`;
-    };
-    const rows = filteredComplaints.map((c) =>
-      [
-        c.reference,
-        c.submittedAtIst,
-        c.categoryLabel,
-        getWasteTypeMeta(c.wasteType).shortLabel,
-        c.ward,
-        c.area,
-        c.zone,
-        c.priority,
-        c.status,
-        c.assignedDriverName || 'Unassigned',
-        c.assignedVehicle || '-',
-      ]
-        .map(escapeCell)
-        .join(',')
-    );
-    const csvContent = [headers.join(','), ...rows].join('\n');
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'swachh-track-operational-report.csv';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-
-    setExportNotice(
-      `Exported ${filteredComplaints.length} complaint record${
-        filteredComplaints.length === 1 ? '' : 's'
-      } to CSV.`
-    );
-    setTimeout(() => setExportNotice(null), 3500);
+  const handleExportCsv = async () => {
+    try {
+      const url = URL.createObjectURL(await exportReportCsvApi(filters));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'swachh-track-operational-report.csv';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setExportNotice('Report exported.');
+    } catch {
+      setExportNotice('The report could not be exported.');
+    }
   };
 
   const shellMode = currentUser?.role === 'SUPERVISOR' ? 'supervisor' : 'admin';
@@ -171,6 +105,8 @@ export const AdminReportsScreen: React.FC = () => {
         </div>
       )}
 
+      {reportError && <p role="alert">{reportError}</p>}
+      {!summary && !reportError && <p role="status">Loading report…</p>}
       {/* Filters */}
       <section className="rounded bg-light-surface-container-lowest border border-light-outline-variant p-4 grid grid-cols-1 md:grid-cols-4 gap-3">
         <label className="flex flex-col gap-1">

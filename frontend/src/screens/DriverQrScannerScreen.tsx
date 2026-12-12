@@ -125,7 +125,7 @@ export const DriverQrScannerScreen: React.FC = () => {
         const decodedCode = await decodeQrFromVideoFrame(video, canvas);
         if (decodedCode) {
           setManualCode(decodedCode);
-          const res = scanRouteStopQr(decodedCode);
+          const res = await scanRouteStopQr(decodedCode);
           setFeedback(res);
           if (res.ok) {
             stopCamera();
@@ -212,13 +212,13 @@ export const DriverQrScannerScreen: React.FC = () => {
       return;
     }
     setManualCode(decoded);
-    const res = scanRouteStopQr(decoded);
+    const res = await scanRouteStopQr(decoded);
     setFeedback(res);
   };
 
-  const handleManualSubmit = (e: React.FormEvent) => {
+  const handleManualSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = scanRouteStopQr(manualCode);
+    const res = await scanRouteStopQr(manualCode);
     setFeedback(res);
     if (res.ok) {
       setManualCode('');
@@ -231,7 +231,7 @@ export const DriverQrScannerScreen: React.FC = () => {
       qrDataUrlsRef.current[qrStopCode] || (await generateStopQrDataUrl(qrStopCode));
     const decoded = (await decodeQrFromDataUrl(dataUrl)) || qrStopCode;
     setManualCode(decoded);
-    const res = scanRouteStopQr(decoded);
+    const res = await scanRouteStopQr(decoded);
     setFeedback(res);
     setScanningStopCode(null);
     if (res.ok) {
@@ -239,7 +239,7 @@ export const DriverQrScannerScreen: React.FC = () => {
     }
   };
 
-  if (!activeRoute) return null;
+  if (!activeRoute) return <p role="status">No collection route is assigned.</p>;
 
   const visitedCount = activeRoute.stops.filter((s) => Boolean(s.visitedAtIst)).length;
   const nextUnvisitedStop = activeRoute.stops.find((s) => !s.visitedAtIst);

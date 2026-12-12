@@ -1,0 +1,184 @@
+import { expect, test, type APIResponse, type Response } from '@playwright/test';
+
+const api = process.env.VITE_API_URL ?? 'http://localhost:4000/api/v1';
+const seedPassword = process.env.SEED_PASSWORD ?? 'password123';
+const accounts = {
+  CITIZEN: 'priya.deshmukh@nashik.example',
+  SUPERVISOR: 'rajesh.kulkarni@nmc.gov.in',
+  DRIVER: 'santosh.pawar@nmc.gov.in',
+  ADMIN: 'sunita.jadhav@nmc.gov.in',
+};
+
+async function dataFrom(response: APIResponse | Response, status = 200) {
+  expect(response.status(), `${response.url()} ${await response.text()}`).toBe(status);
+  return (await response.json()).data;
+}
+
+for (const [role, email] of Object.entries(accounts)) {
+  test(`renders and restores the ${role} portal`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', error => errors.push(error.message));
+    page.on('console', message => {
+      if (message.type() === 'error' && !message.text().includes('Failed to load resource')) {
+        errors.push(message.text());
+      }
+    });
+    page.on('requestfailed', request => {
+      if (request.url().startsWith(api)) errors.push(`${request.url()} ${request.failure()?.errorText}`);
+    });
+    page.on('response', response => {
+      if (response.url().startsWith(api) && response.status() >= 400) {
+        errors.push(`${response.status()} ${response.url()}`);
+      }
+    });
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+    await page.locator('input[type=email]').fill(email);
+    await page.locator('input[type=password]').fill(seedPassword);
+    const login = page.waitForResponse(response => response.url() === `${api}/auth/login`);
+    await page.locator('button[type=submit]').click();
+    expect((await dataFrom(await login)).user.role).toBe(role);
+    await expect(page.locator('input[type=email]')).toHaveCount(0);
+    await expect(page.locator('main').first()).toBeVisible();
+    await expect(page.getByRole('alert').filter({ hasText: /could not/ })).toHaveCount(0);
+    const restore = page.waitForResponse(response => response.url() === `${api}/users/me`);
+    await page.reload();
+    expect((await dataFrom(await restore)).user.role).toBe(role);
+    await expect(page.getByText('Restoring your session…')).toHaveCount(0);
+    await expect(page.getByRole('alert').filter({ hasText: /could not/ })).toHaveCount(0);
+    if (role === 'ADMIN') {
+      await page.getByRole('button', { name: 'Audit Log', exact: true }).click();
+      await expect(page.locator('tbody tr').first()).toBeVisible();
+      await page.getByRole('button', { name: 'Reports & Analytics', exact: true }).click();
+      await expect(page.getByText('Loading report…')).toHaveCount(0);
+      await expect(page.getByRole('alert')).toHaveCount(0);
+    }
+    await page.getByRole('button', { name: 'Sign out', exact: true }).first().click();
+    await expect(page.locator('input[type=email]')).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+}
+
+test('registers and submits a camera complaint from the citizen portal', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('navigation', { name: 'Public navigation' })
+    .getByRole('button', { name: 'Register as citizen', exact: true }).click();
+  await page.getByPlaceholder('e.g., John Doe').fill('Browser Citizen');
+  await page.locator('input[type=email]').fill(`browser-${crypto.randomUUID()}@example.test`);
+  await page.getByPlaceholder('+91 98230 00000').fill('9876543210');
+  await page.getByPlaceholder('Minimum 8 characters').fill(crypto.randomUUID());
+  await page.locator('button[type=submit]').click();
+  await page.getByRole('button', { name: 'Report waste issue', exact: true }).click();
+  await page.locator('textarea').fill('Browser smoke test for geotagged photo evidence.');
+  await page.getByRole('button', { name: 'Open Geotag Camera' }).click();
+  await page.waitForFunction(() => (document.querySelector('video')?.readyState ?? 0) >= 2);
+  await page.getByRole('button', { name: 'Capture Geotagged Photo' }).click();
+  const creation = page.waitForResponse(response => response.url() === `${api}/complaints` && response.request().method() === 'POST');
+  await page.getByRole('button', { name: 'Submit complaint', exact: true }).click();
+  const { complaint } = await dataFrom(await creation, 201);
+  expect(complaint.beforeEvidenceId).toBeTruthy();
+  await page.getByRole('button', { name: 'Track complaint status' }).click();
+  await expect(page.getByText(complaint.reference, { exact: true }).first()).toBeVisible();
+  await expect(page.getByText('Submitted', { exact: true }).first()).toBeVisible();
+});
+
+test('shows a recovery screen when the old complaint mapper drops ward fields', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', message => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
+  await page.route(/\/src\/api\/complaints\.ts(?:\?|$)/, async route => {
+    const response = await route.fetch();
+    const source = await response.text();
+    const legacy = source.replace('ward: c.ward,', 'ward: c.wardLabel,')
+      .replace('area: c.area,', 'area: c.areaLabel,');
+    expect(legacy).not.toBe(source);
+    await route.fulfill({ response, body: legacy });
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await page.locator('input[type=email]').fill(accounts.CITIZEN);
+  await page.locator('input[type=password]').fill(seedPassword);
+  await page.locator('button[type=submit]').click();
+  await expect(page.getByRole('heading', { name: 'Swachh Track could not display this page' })).toBeVisible();
+  await expect.poll(() => errors.join('\n')).toContain("Cannot read properties of undefined (reading 'split')");
+});
+
+test('persists a complaint through review, assignment, evidence and verification', async ({ request }) => {
+  const email = `workflow-${crypto.randomUUID()}@example.test`;
+  const password = crypto.randomUUID();
+  const login = async (email: string, password = seedPassword) =>
+    dataFrom(await request.post(`${api}/auth/login`, { data: { email, password } }));
+  const auth = (token: string) => ({ Authorization: `Bearer ${token}` });
+  const registered = await dataFrom(await request.post(`${api}/auth/register`, {
+    data: { name: 'Workflow Citizen', email, phone: '9876543210', password },
+  }), 201);
+  expect(registered.user.role).toBe('CITIZEN');
+  const citizen = await login(email, password);
+  const supervisor = await login(accounts.SUPERVISOR);
+  const driver = await login(accounts.DRIVER);
+  const admin = await login(accounts.ADMIN);
+  const citizenHeaders = auth(citizen.accessToken);
+  const supervisorHeaders = auth(supervisor.accessToken);
+  const driverHeaders = auth(driver.accessToken);
+  const adminHeaders = auth(admin.accessToken);
+  const bootstrap = await dataFrom(await request.get(`${api}/master/bootstrap`, { headers: adminHeaders }));
+  const ward = bootstrap.wards.find((item: { areas: string[] }) => item.areas.length > 0);
+  const category = bootstrap.wasteCategories.find((item: { key: string }) => item.key === 'overflow');
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/6VQAAAAASUVORK5CYII=', 'base64');
+  const upload = async (headers: typeof citizenHeaders, kind: string) =>
+    (await dataFrom(await request.post(`${api}/evidence/upload`, {
+      headers,
+      multipart: { kind, file: { name: 'evidence.png', mimeType: 'image/png', buffer: png } },
+    }), 201)).evidence;
+  const before = await upload(citizenHeaders, 'BEFORE');
+  const { complaint } = await dataFrom(await request.post(`${api}/complaints`, {
+    headers: citizenHeaders,
+    data: {
+      categoryKey: category.key, wasteType: category.defaultWasteType,
+      title: 'Workflow smoke test', description: 'Waste collection is required at this location.',
+      ward: ward.code, area: ward.areas[0], beforeEvidenceId: before.id,
+    },
+  }), 201);
+  expect(complaint.status).toBe('SUBMITTED');
+  const detail = `${api}/complaints/${complaint.id}`;
+  const operations = `${api}/operations/complaints/${complaint.id}`;
+  expect((await request.post(`${operations}/verify`, { headers: citizenHeaders, data: {} })).status()).toBe(403);
+  const review = await dataFrom(await request.patch(`${operations}/review`, {
+    headers: supervisorHeaders, data: { priority: 'High', moveToUnderReview: true },
+  }));
+  expect(review.complaint.status).toBe('UNDER_REVIEW');
+  const assignment = await dataFrom(await request.post(`${operations}/assign`, {
+    headers: supervisorHeaders, data: { driverId: driver.user.id, vehicleReg: driver.user.vehicleNumber },
+  }));
+  expect(assignment.complaint.status).toBe('ASSIGNED');
+  const task = `${api}/driver/tasks/${complaint.id}`;
+  expect((await dataFrom(await request.get(`${api}/driver/tasks`, { headers: driverHeaders }))).tasks)
+    .toEqual(expect.arrayContaining([expect.objectContaining({ id: complaint.id })]));
+  expect((await dataFrom(await request.post(`${task}/start`, { headers: driverHeaders }))).complaint.status)
+    .toBe('IN_PROGRESS');
+  const after = await upload(driverHeaders, 'AFTER');
+  const completed = await dataFrom(await request.post(`${task}/evidence`, {
+    headers: driverHeaders, data: { evidenceId: after.id, note: 'Waste collected.' },
+  }));
+  expect(completed.complaint.status).toBe('PENDING_VERIFICATION');
+  await dataFrom(await request.post(`${operations}/verify`, { headers: supervisorHeaders, data: {} }));
+  const resolved = (await dataFrom(await request.get(detail, { headers: citizenHeaders }))).complaint;
+  expect(resolved.status).toBe('RESOLVED');
+  expect(resolved.timeline.map((item: { newStatus: string }) => item.newStatus))
+    .toEqual(expect.arrayContaining(['SUBMITTED', 'UNDER_REVIEW', 'ASSIGNED', 'IN_PROGRESS', 'PENDING_VERIFICATION', 'RESOLVED']));
+  for (const image of [before, after]) {
+    const downloaded = await request.get(`${api}/evidence/${image.id}/file`, { headers: citizenHeaders });
+    expect(downloaded.status()).toBe(200);
+    expect(await downloaded.body()).toEqual(png);
+  }
+  for (const [path, headers] of [
+    ['notifications', citizenHeaders], ['reports/summary', adminHeaders], ['audit', adminHeaders],
+  ] as const) {
+    await dataFrom(await request.get(`${api}/${path}`, { headers }));
+  }
+  expect((await request.post(`${api}/auth/logout`, {
+    headers: citizenHeaders, data: { refreshToken: citizen.refreshToken },
+  })).ok()).toBe(true);
+  expect((await request.post(`${api}/auth/refresh`, { data: { refreshToken: citizen.refreshToken } })).status()).toBe(401);
+});

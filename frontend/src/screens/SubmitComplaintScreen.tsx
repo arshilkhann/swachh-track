@@ -220,7 +220,9 @@ export const SubmitComplaintScreen: React.FC = () => {
     reader.readAsDataURL(file);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [isSubmittingComplaint, setIsSubmittingComplaint] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!description.trim() || !area.trim()) {
       setFormError('Please provide a complaint description and area/locality.');
@@ -238,24 +240,43 @@ export const SubmitComplaintScreen: React.FC = () => {
     }
 
     setFormError(null);
-    const chosen = categories.find((c) => c.key === categoryKey) || categories[0];
-    const created = submitComplaint({
-      categoryKey,
-      categoryLabel: chosen.categoryLabel,
-      wasteType,
-      title: chosen.categoryLabel,
-      description,
-      ward,
-      area,
-      latitude,
-      longitude,
-      beforePhotoUrl: photoUrl,
-      beforePhotoName: photoName,
-      beforePhotoMeta: photoMeta,
-    });
-    setSubmittedRef({ id: created.id, reference: created.reference });
-    setConfirmDeleteCreated(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setIsSubmittingComplaint(true);
+    try {
+      const chosen = categories.find((c) => c.key === categoryKey) || categories[0];
+      // Convert data-URL to File for upload
+      let photoFile: File | null = null;
+      if (photoUrl.startsWith('data:')) {
+        try {
+          const res = await fetch(photoUrl);
+          const blob = await res.blob();
+          photoFile = new File([blob], photoName || 'photo.jpg', { type: blob.type || 'image/jpeg' });
+        } catch { /* will submit without file */ }
+      }
+      const created = await submitComplaint({
+        categoryKey,
+        categoryLabel: chosen.categoryLabel,
+        wasteType,
+        title: chosen.categoryLabel,
+        description,
+        ward,
+        area,
+        latitude,
+        longitude,
+        beforePhotoFile: photoFile,
+        beforePhotoUrl: photoUrl,
+        beforePhotoName: photoName,
+        beforePhotoMeta: photoMeta,
+      });
+      setSubmittedRef({ id: created.id, reference: created.reference });
+      setConfirmDeleteCreated(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err: unknown) {
+      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message
+        ?? 'Failed to submit complaint. Please try again.';
+      setFormError(msg);
+    } finally {
+      setIsSubmittingComplaint(false);
+    }
   };
 
   return (
@@ -317,8 +338,9 @@ export const SubmitComplaintScreen: React.FC = () => {
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    if (deleteCitizenComplaint(submittedRef.id)) {
+                  onClick={async () => {
+                    const ok = await deleteCitizenComplaint(submittedRef.id);
+                    if (ok) {
                       setSubmittedRef(null);
                       setConfirmDeleteCreated(false);
                     }
@@ -709,9 +731,10 @@ export const SubmitComplaintScreen: React.FC = () => {
 
           <button
             type="submit"
-            className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 min-h-[44px] rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors"
+            disabled={isSubmittingComplaint}
+            className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 min-h-[44px] rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors disabled:opacity-60"
           >
-            <span>{t('submitComplaintBtn')}</span>
+            <span>{isSubmittingComplaint ? t('submittingLabel') || 'Submitting…' : t('submitComplaintBtn')}</span>
           </button>
         </div>
       </form>

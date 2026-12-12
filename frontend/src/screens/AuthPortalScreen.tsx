@@ -9,11 +9,11 @@ export const AuthPortalScreen: React.FC = () => {
   const [mode, setMode] = useState<'signin' | 'register'>(authInitialMode);
 
   // Sign-in form state
-  const [email, setEmail] = useState('priya.deshmukh@nashik.example');
-  const [password, setPassword] = useState('password123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showSignInPwd, setShowSignInPwd] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
-
+  const [isSubmitting, setIsSubmitting] = useState(false);
   // Citizen registration state
   const [regName, setRegName] = useState('');
   const [regEmail, setRegEmail] = useState('');
@@ -28,45 +28,68 @@ export const AuthPortalScreen: React.FC = () => {
     setMode(authInitialMode);
   }, [authInitialMode]);
 
-  const handleSignIn = (e: React.FormEvent) => {
-    e.preventDefault();
-    const res = login(email, password);
+
+const handleSignIn = async (e: React.FormEvent) => {
+  e.preventDefault();
+
+  setAuthError(null);
+  setIsSubmitting(true);
+
+  try {
+    const res = await login(email, password);
+
     if (!res.ok) {
       setAuthError(res.error || 'Invalid email or password');
-    } else {
-      setAuthError(null);
     }
-  };
+  } catch (error) {
+    setAuthError('Unable to connect to the server. Please try again.');
+    console.error('Login error:', error);
+  } finally {
+    setIsSubmitting(false);
+  }
+};
 
-  const handleRegister = (e: React.FormEvent) => {
-    e.preventDefault();
-    const cleanEmail = regEmail.trim().toLowerCase();
-    const digitsOnly = regPhone.replace(/\D/g, '');
 
-    if (!regName.trim() || !cleanEmail || digitsOnly.length < 10 || regPassword.length < 8) {
-      setRegError(t('regIncompleteErr'));
-      return;
-    }
 
-    const res = registerCitizen({
+const handleRegister = async (e: React.FormEvent) => {
+  e.preventDefault();
+
+  const cleanEmail = regEmail.trim().toLowerCase();
+  const digitsOnly = regPhone.replace(/\D/g, '');
+
+  if (
+    !regName.trim() ||
+    !cleanEmail ||
+    digitsOnly.length < 10 ||
+    regPassword.length < 8
+  ) {
+    setRegError(t('regIncompleteErr'));
+    return;
+  }
+
+  setRegError(null);
+  setIsSubmitting(true);
+
+  try {
+    const res = await registerCitizen({
       name: regName,
-      email: regEmail,
+      email: cleanEmail,
       phone: regPhone,
       password: regPassword,
     });
+
     if (!res.ok) {
       setRegError(res.error || 'Unable to complete registration.');
-    } else {
-      setRegError(null);
     }
-  };
+  } catch (error) {
+    setRegError('Unable to connect to the server. Please try again.');
+    console.error('Registration error:', error);
+  } finally {
+    setIsSubmitting(false);
+  }
+};
 
-  const testDirectory: { role: UserRole; label: string; email: string }[] = [
-    { role: 'CITIZEN', label: 'Citizen · Priya Deshmukh', email: 'priya.deshmukh@nashik.example' },
-    { role: 'DRIVER', label: 'Driver · Santosh Pawar', email: 'santosh.pawar@nmc.gov.in' },
-    { role: 'SUPERVISOR', label: 'Supervisor · Rajesh Kulkarni', email: 'rajesh.kulkarni@nmc.gov.in' },
-    { role: 'ADMIN', label: 'Admin · Sunita Jadhav', email: 'sunita.jadhav@nmc.gov.in' },
-  ];
+  // Test directory removed - credentials should not be visible to users
 
   return (
     <div className="min-h-screen flex flex-col bg-light-background text-light-on-background">
@@ -261,36 +284,6 @@ export const AuthPortalScreen: React.FC = () => {
               </button>
             </form>
 
-            {/* Collapsible Sandbox Test Directory (autofills login form instead of bypassing auth) */}
-            <details className="pt-3 border-t border-light-outline-variant text-body-sm">
-              <summary className="cursor-pointer font-label text-label-md text-light-secondary hover:text-navy select-none">
-                {t('sandboxSummary')}
-              </summary>
-              <div className="mt-2.5 flex flex-col gap-1.5">
-                <p className="text-[12px] text-light-on-surface-variant">
-                  {t('sandboxDesc')}
-                </p>
-                <div className="grid grid-cols-1 gap-1.5">
-                  {testDirectory.map((acc) => (
-                    <button
-                      key={acc.role}
-                      type="button"
-                      onClick={() => {
-                        setEmail(acc.email);
-                        setPassword('password123');
-                        setAuthError(null);
-                      }}
-                      className="px-3 py-2 rounded border border-light-outline-variant bg-light-surface-container-low hover:border-light-primary flex items-center justify-between gap-2 text-left transition-colors"
-                    >
-                      <span className="font-label text-label-sm text-navy">{acc.label}</span>
-                      <span className="font-mono text-[11px] text-light-outline truncate">
-                        {acc.email}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </details>
 
             <div className="pt-2 border-t border-light-outline-variant flex items-center justify-between text-body-sm">
               <button
@@ -335,7 +328,7 @@ export const AuthPortalScreen: React.FC = () => {
                   type="text"
                   value={regName}
                   onChange={(e) => setRegName(e.target.value)}
-                  placeholder="e.g., Priya Deshmukh"
+                  placeholder="e.g., John Doe"
                   required
                   className="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2.5 text-body-md text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none"
                 />

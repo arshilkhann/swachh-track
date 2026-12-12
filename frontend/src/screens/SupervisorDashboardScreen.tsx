@@ -212,7 +212,7 @@ export const SupervisorDashboardScreen: React.FC = () => {
                   {item.categoryLabel} · {item.area}
                 </p>
                 <p className="text-body-sm text-light-on-surface-variant">
-                  {t('driverLabel')} {item.assignedDriverName || 'Santosh Pawar'} ·{' '}
+                  {t('driverLabel')} {item.assignedDriverName || 'Driver'} ·{' '}
                   {item.assignedVehicle || 'MH-15-GV-4821'}
                 </p>
               </div>
@@ -310,25 +310,33 @@ export const SupervisorDashboardScreen: React.FC = () => {
                       <div className="inline-flex items-center gap-2">
                         <button
                           type="button"
-                          onClick={() =>
-                            approveEventVehicle(
-                              evt.id,
-                              evt.assignedVehicleReg,
-                              evt.assignedDriverId || activeDriver?.id || 'usr-drv-104'
-                            )
-                          }
+                          onClick={async () => {
+                            try {
+                              await approveEventVehicle(
+                                evt.id,
+                                evt.assignedVehicleReg,
+                                evt.assignedDriverId || activeDriver?.id || 'usr-drv-104'
+                              );
+                            } catch (err) {
+                              console.error('Failed to approve event:', err);
+                            }
+                          }}
                           className="px-2.5 py-1 rounded bg-success text-on-success font-label text-label-sm"
                         >
                           {t('approveDispatchBtn')}
                         </button>
                         <button
                           type="button"
-                          onClick={() =>
-                            declineEventVehicle(
-                              evt.id,
-                              'Area vehicle at capacity during requested slot'
-                            )
-                          }
+                          onClick={async () => {
+                            try {
+                              await declineEventVehicle(
+                                evt.id,
+                                'Area vehicle at capacity during requested slot'
+                              );
+                            } catch (err) {
+                              console.error('Failed to decline event:', err);
+                            }
+                          }}
                           className="px-2.5 py-1 rounded border border-light-error text-light-error font-label text-label-sm"
                         >
                           {t('declineBtn')}

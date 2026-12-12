@@ -79,7 +79,7 @@ export const StaffSidebarShell: React.FC<StaffSidebarShellProps> = ({
   ];
 
   const navItems = isAdmin ? adminItems : supervisorItems;
-  const userName = currentUser?.name || (isAdmin ? 'Sunita Jadhav' : 'Rajesh Kulkarni');
+  const userName = currentUser?.name || (isAdmin ? 'Administrator' : 'Supervisor');
   const userSubtitle = isAdmin ? t('role_adm') : t('role_sup');
 
   const sidebarContent = (

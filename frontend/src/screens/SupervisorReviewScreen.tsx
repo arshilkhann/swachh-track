@@ -31,24 +31,26 @@ export const SupervisorReviewScreen: React.FC = () => {
   const [driverId, setDriverId] = useState<string>(
     complaint?.assignedDriverId || activeDrivers[0]?.id || ''
   );
-  const [vehicleReg, setVehicleReg] = useState<string>(
-    complaint?.assignedVehicle || activeVehicles[0]?.registration || ''
+  const [vehicleId, setVehicleId] = useState<string>(
+    vehicles.find((v) => v.registration === complaint?.assignedVehicle)?.id ?? activeVehicles[0]?.id ?? ''
   );
   const [rejectReason, setRejectReason] = useState('');
   const [assignMessage, setAssignMessage] = useState<string | null>(null);
   const [rejectError, setRejectError] = useState<string | null>(null);
+  const [isAssigning, setIsAssigning] = useState(false);
+  const [isRejecting, setIsRejecting] = useState(false);
 
   useEffect(() => {
     if (complaint) {
       setPriority(complaint.priority);
       setDriverId(complaint.assignedDriverId || activeDrivers[0]?.id || '');
-      setVehicleReg(complaint.assignedVehicle || activeVehicles[0]?.registration || '');
+      setVehicleId(vehicles.find((v) => v.registration === complaint.assignedVehicle)?.id ?? activeVehicles[0]?.id ?? '');
       setAssignMessage(null);
       setRejectError(null);
     }
   }, [complaint?.id]);
 
-  if (!complaint) return null;
+  if (!complaint) return <p role="status">Complaint unavailable</p>;
 
   const getDriverActiveCount = (id: string) =>
     complaints.filter(
@@ -57,23 +59,44 @@ export const SupervisorReviewScreen: React.FC = () => {
         (c.status === 'ASSIGNED' || c.status === 'IN_PROGRESS')
     ).length;
 
-  const handleAssign = () => {
+  const handleAssign = async () => {
     const selectedDriver = drivers.find((d) => d.id === driverId);
     if (!selectedDriver) return;
-    assignComplaint(complaint.id, { priority, driverId, vehicleReg });
-    setAssignMessage(
-      `Assigned to ${selectedDriver.name} (${vehicleReg}). Status updated to ASSIGNED.`
-    );
+    setIsAssigning(true);
+    try {
+      const selectedVehicle = vehicles.find((v) => v.id === vehicleId);
+      await assignComplaint(complaint.id, { priority, driverId, vehicleId });
+      setAssignMessage(
+        `Assigned to ${selectedDriver.name} (${selectedVehicle?.registration ?? vehicleId}). Status updated to ASSIGNED.`
+      );
+    } catch (err: unknown) {
+      setAssignMessage(
+        (err as { response?: { data?: { message?: string } } })?.response?.data?.message
+        ?? 'Failed to assign complaint.'
+      );
+    } finally {
+      setIsAssigning(false);
+    }
   };
 
-  const handleReject = () => {
+  const handleReject = async () => {
     if (!rejectReason.trim()) {
       setRejectError('A mandatory citizen-visible rejection reason is required.');
       return;
     }
     setRejectError(null);
-    rejectComplaint(complaint.id, rejectReason);
-    setRejectReason('');
+    setIsRejecting(true);
+    try {
+      await rejectComplaint(complaint.id, rejectReason);
+      setRejectReason('');
+    } catch (err: unknown) {
+      setRejectError(
+        (err as { response?: { data?: { message?: string } } })?.response?.data?.message
+        ?? 'Failed to reject complaint.'
+      );
+    } finally {
+      setIsRejecting(false);
+    }
   };
 
   return (
@@ -208,14 +231,14 @@ export const SupervisorReviewScreen: React.FC = () => {
                 {t('lbl_vehicle')}
               </span>
               <select
-                value={vehicleReg}
-                onChange={(e) => setVehicleReg(e.target.value)}
+                value={vehicleId}
+                onChange={(e) => setVehicleId(e.target.value)}
                 className="w-full rounded border border-light-outline-variant px-3 py-2 text-body-md bg-light-surface-container-lowest"
               >
                 {vehicles.map((v) => (
                   <option
                     key={v.id}
-                    value={v.registration}
+                    value={v.id}
                     disabled={v.status !== 'Active'}
                   >
                     {v.registration} — {v.type} ({v.status})
@@ -227,10 +250,10 @@ export const SupervisorReviewScreen: React.FC = () => {
             <button
               type="button"
               onClick={handleAssign}
-              disabled={complaint.status === 'REJECTED' || complaint.status === 'RESOLVED'}
+              disabled={isAssigning || complaint.status === 'REJECTED' || complaint.status === 'RESOLVED'}
               className="w-full py-2.5 px-4 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container disabled:opacity-50"
             >
-              {t('btn_confirm')}
+              {isAssigning ? 'Assigning…' : t('btn_confirm')}
             </button>
           </div>
 
@@ -258,10 +281,10 @@ export const SupervisorReviewScreen: React.FC = () => {
             <button
               type="button"
               onClick={handleReject}
-              disabled={complaint.status === 'REJECTED' || complaint.status === 'RESOLVED'}
+              disabled={isRejecting || complaint.status === 'REJECTED' || complaint.status === 'RESOLVED'}
               className="w-full py-2 px-4 rounded border border-light-error text-light-error font-label text-label-md hover:bg-light-error-container/30 disabled:opacity-50"
             >
-              {t('btn_reject')}
+              {isRejecting ? 'Rejecting…' : t('btn_reject')}
             </button>
           </div>
         </section>

@@ -63,7 +63,11 @@ const DEFAULT_HOME_BY_ROLE: Record<UserRole, ScreenRoute> = {
 };
 
 const AppRouter: React.FC = () => {
-  const { route, currentUser, navigate } = useApp();
+  const { route, currentUser, navigate, isBootstrapping } = useApp();
+
+  if (isBootstrapping) {
+    return <main role="status" className="p-6">Restoring your session…</main>;
+  }
 
   // Enforce strict RBAC route protection for non-public routes
   const isPublicRoute = route === 'landing' || route === 'auth';
@@ -154,8 +158,14 @@ const AppRouter: React.FC = () => {
 export default function App() {
   return (
     <AppProvider>
+      <PortalDataStatus />
       <NotificationToast />
       <AppRouter />
     </AppProvider>
   );
+}
+
+function PortalDataStatus() {
+  const { startupError } = useApp();
+  return startupError ? <p role="alert" className="p-4 text-light-error">{startupError}</p> : null;
 }

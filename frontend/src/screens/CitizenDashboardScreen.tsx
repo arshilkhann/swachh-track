@@ -33,7 +33,7 @@ export const CitizenDashboardScreen: React.FC = () => {
   const primarySchedule = schedules.find((s) => s.status === 'ACTIVE') || schedules[0];
   const liveRoute = vehicleRoutes[0];
   const recentComplaints = citizenComplaints.slice(0, 3);
-  const displayName = currentUser?.name || 'Priya Deshmukh';
+  const displayName = currentUser?.name || 'Citizen';
 
   const latestNearbyAlert = notifications.find(
     (n) => n.recipientRole === 'CITIZEN' && n.category === 'VEHICLE_NEARBY' && !n.read

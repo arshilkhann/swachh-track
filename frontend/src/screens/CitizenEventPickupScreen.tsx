@@ -43,28 +43,35 @@ export const CitizenEventPickupScreen: React.FC = () => {
       : true
   );
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!eventName.trim() || !areaAddress.trim() || !eventDate) {
       setFormError('Please provide the event name, date, and venue address.');
       return;
     }
     setFormError(null);
-    const created = requestEventVehicle({
-      eventName,
-      eventDate,
-      timeWindow,
-      guestScale,
-      wasteType,
-      ward,
-      areaAddress,
-      vehicleReg: selectedVehicleReg,
-      notes,
-    });
-    setSubmittedRef(created.reference);
-    setEventName('');
-    setNotes('');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    try {
+      const created = await requestEventVehicle({
+        eventName,
+        eventDate,
+        timeWindow,
+        guestScale,
+        wasteType,
+        ward,
+        areaAddress,
+        vehicleReg: selectedVehicleReg,
+        notes,
+      });
+      setSubmittedRef(created.reference);
+      setEventName('');
+      setNotes('');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err: unknown) {
+      setFormError(
+        (err as { response?: { data?: { message?: string } } })?.response?.data?.message
+        ?? 'Failed to request vehicle. Please try again.'
+      );
+    }
   };
 
   const statusBadge = (status: EventPickupRequest['status']) => {

@@ -64,7 +64,7 @@ export const MobilePortalShell: React.FC<MobilePortalShellProps> = ({
         { key: 'awareness', route: 'citizen-awareness', icon: 'eco', label: t('navAwareness') },
       ];
 
-  const userName = currentUser?.name || (isDriver ? 'Santosh Pawar' : 'Priya Deshmukh');
+  const userName = currentUser?.name || (isDriver ? 'Driver' : 'Citizen');
   const userScope = currentUser?.scope || (isDriver ? 'DRV-104 · MH-15-GV-4821' : 'Ward 04 · Ramkund Gate');
 
   const sidebarContent = (

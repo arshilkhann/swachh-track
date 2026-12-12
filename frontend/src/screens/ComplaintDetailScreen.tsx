@@ -24,7 +24,7 @@ export const ComplaintDetailScreen: React.FC = () => {
   const [comment, setComment] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
 
-  if (!complaint) return null;
+  if (!complaint) return <p role="status">Complaint unavailable</p>;
 
   const dotColorMap: Record<string, string> = {
     success: 'bg-success',
@@ -44,9 +44,13 @@ export const ComplaintDetailScreen: React.FC = () => {
     error: 'text-light-error',
   };
 
-  const handleFeedbackSubmit = (e: React.FormEvent) => {
+  const handleFeedbackSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    submitCitizenFeedback(complaint.id, { rating, comment });
+    try {
+      await submitCitizenFeedback(complaint.id, { rating, comment });
+    } catch {
+      // Error handled silently, state updated on success
+    }
   };
 
   return (
@@ -113,8 +117,8 @@ export const ComplaintDetailScreen: React.FC = () => {
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    if (deleteCitizenComplaint(complaint.id)) {
+                  onClick={async () => {
+                    if (await deleteCitizenComplaint(complaint.id)) {
                       navigate('citizen-complaints');
                     }
                   }}

@@ -19,6 +19,7 @@ export const DriverTaskDetailScreen: React.FC = () => {
   } = useApp();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
 
   const task =
     complaints.find((c) => c.id === selectedComplaintId) ||
@@ -44,7 +45,7 @@ export const DriverTaskDetailScreen: React.FC = () => {
   const [exifWarning, setExifWarning] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  if (!task) return null;
+  if (!task) return <p role="status">Task unavailable</p>;
 
   const taskCoords = getComplaintCoords(task);
 
@@ -62,6 +63,7 @@ export const DriverTaskDetailScreen: React.FC = () => {
       if (typeof reader.result === 'string') {
         setPhotoUrl(reader.result);
         setPhotoName(file.name);
+        setPhotoFile(file);
         const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
         setPhotoMeta(`EXIF GPS (${gps.latitude}, ${gps.longitude}) · ${sizeMb} MB`);
         setExifWarning(null);
@@ -70,22 +72,31 @@ export const DriverTaskDetailScreen: React.FC = () => {
     reader.readAsDataURL(file);
   };
 
-  const handleSubmitEvidence = () => {
-    submitDriverEvidence(task.id, {
-      photoUrl,
-      photoName,
-      photoMeta,
-      note,
-    });
-    setToastMessage('Submitted for supervisor verification (PENDING_VERIFICATION).');
+  const handleSubmitEvidence = async () => {
+    try {
+      await submitDriverEvidence(task.id, {
+        photoFile,
+        photoUrl,
+        photoName,
+        photoMeta,
+        note,
+      });
+      setToastMessage('Submitted for supervisor verification (PENDING_VERIFICATION).');
+    } catch {
+      setToastMessage('Failed to submit evidence. Please try again.');
+    }
   };
 
-  const handleSendBlocker = () => {
+  const handleSendBlocker = async () => {
     if (!blockerText.trim()) return;
-    reportDriverBlocker(task.id, blockerText);
-    setBlockerText('');
-    setShowBlockerBox(false);
-    setToastMessage('Field blocker logged and sent to Ward Supervisor.');
+    try {
+      await reportDriverBlocker(task.id, blockerText);
+      setBlockerText('');
+      setShowBlockerBox(false);
+      setToastMessage('Field blocker logged and sent to Ward Supervisor.');
+    } catch {
+      setToastMessage('Failed to report blocker. Please try again.');
+    }
   };
 
   return (
@@ -158,9 +169,13 @@ export const DriverTaskDetailScreen: React.FC = () => {
         {task.status === 'ASSIGNED' && (
           <button
             type="button"
-            onClick={() => {
-              startDriverTask(task.id);
-              setToastMessage('Task marked IN_PROGRESS. Upload evidence once cleanup is complete.');
+            onClick={async () => {
+              try {
+                await startDriverTask(task.id);
+                setToastMessage('Task marked IN_PROGRESS. Upload evidence once cleanup is complete.');
+              } catch {
+                setToastMessage('Failed to start task. Please try again.');
+              }
             }}
             className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-warning text-on-warning font-label text-label-md"
           >

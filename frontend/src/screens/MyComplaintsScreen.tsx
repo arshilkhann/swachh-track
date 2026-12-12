@@ -204,8 +204,8 @@ export const MyComplaintsScreen: React.FC = () => {
                         </button>
                         <button
                           type="button"
-                          onClick={() => {
-                            if (deleteCitizenComplaint(c.id)) {
+                          onClick={async () => {
+                            if (await deleteCitizenComplaint(c.id)) {
                               setDeletedBanner(`${t('complaintDeletedMsg')} (${c.reference})`);
                             }
                             setConfirmDeleteId(null);

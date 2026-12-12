@@ -39,11 +39,11 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   const isCitizen = currentUser.role === 'CITIZEN';
   const wardOptions = wards.map((w) => `${w.code} · ${w.areas[0] || w.name}`);
 
-  const handleSave = (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     setSavedNotice(false);
-    const res = updateProfile({
+    const res = await updateProfile({
       name,
       phone,
       scope: isCitizen ? scope : currentUser.scope,

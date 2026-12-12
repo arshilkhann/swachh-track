@@ -23,27 +23,41 @@ export const SupervisorVerificationQueueScreen: React.FC = () => {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
-  const handleApprove = () => {
+  const handleApprove = async () => {
     if (!activeItem) return;
     setErrorMsg(null);
-    approveVerification(activeItem.id);
-    setToastMsg(
-      `Resolution approved. Complaint ${activeItem.reference} is now RESOLVED and citizen feedback is enabled.`
-    );
+    try {
+      await approveVerification(activeItem.id);
+      setToastMsg(
+        `Resolution approved. Complaint ${activeItem.reference} is now RESOLVED and citizen feedback is enabled.`
+      );
+    } catch (err: unknown) {
+      setErrorMsg(
+        (err as { response?: { data?: { message?: string } } })?.response?.data?.message
+        ?? 'Failed to approve. Please try again.'
+      );
+    }
   };
 
-  const handleReturn = () => {
+  const handleReturn = async () => {
     if (!activeItem) return;
     if (!returnReason.trim()) {
       setErrorMsg('Please enter a return reason before returning work to the driver.');
       return;
     }
     setErrorMsg(null);
-    returnVerification(activeItem.id, returnReason);
-    setReturnReason('');
-    setToastMsg(
-      `Work returned to driver for ${activeItem.reference}. Status updated to IN_PROGRESS.`
-    );
+    try {
+      await returnVerification(activeItem.id, returnReason);
+      setReturnReason('');
+      setToastMsg(
+        `Work returned to driver for ${activeItem.reference}. Status updated to IN_PROGRESS.`
+      );
+    } catch (err: unknown) {
+      setErrorMsg(
+        (err as { response?: { data?: { message?: string } } })?.response?.data?.message
+        ?? 'Failed to return. Please try again.'
+      );
+    }
   };
 
   return (
@@ -98,7 +112,7 @@ export const SupervisorVerificationQueueScreen: React.FC = () => {
               </div>
               <p className="text-body-md text-light-on-surface-variant mt-1">
                 {activeItem.categoryLabel} · {activeItem.ward.split(' — ')[0]} ({activeItem.area}) ·{' '}
-                {t('driverLabel')} {activeItem.assignedDriverName || 'Santosh Pawar'} (
+                {t('driverLabel')} {activeItem.assignedDriverName || 'Driver'} (
                 {activeItem.assignedVehicle || 'MH-15-GV-4821'})
               </p>
             </div>
