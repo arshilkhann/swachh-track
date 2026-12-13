@@ -307,11 +307,13 @@ export const masterDataService = {
     requestId?: string
   ) {
     const created = await runWithTenant(admin.tenantId, async (tx) => {
+      const vehicle = await masterDataRepository.findVehicleByIdOrReg(tx, admin.tenantId, { vehicleReg: input.vehicle });
+      if (!vehicle || vehicle.status !== 'ACTIVE') throw new NotFoundError('Choose an active collection vehicle');
       const sched = await masterDataRepository.createSchedule(tx, admin.tenantId, {
         wardArea: input.wardArea,
         windowIst: input.windowIst,
         frequency: input.frequency,
-        vehicleReg: input.vehicle,
+        vehicleReg: vehicle.registration,
         effectiveFrom: input.effectiveFrom ? new Date(input.effectiveFrom) : undefined,
       });
       await auditRepository.append(tx, {

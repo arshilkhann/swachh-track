@@ -13,7 +13,7 @@ export type ComplaintStatus =
 
 export type PriorityLevel = 'High' | 'Medium' | 'Low';
 
-export type WasteCategoryKey = 'overflow' | 'missed' | 'dumping' | 'drain' | 'animal' | 'debris';
+export type WasteCategoryKey = 'overflow' | 'missed' | 'dumping' | 'drain' | 'animal' | 'debris' | 'other';
 
 export type WasteType =
   | 'WET'

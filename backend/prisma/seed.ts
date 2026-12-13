@@ -173,6 +173,7 @@ async function main() {
       label: string;
       defaultWasteType: WasteType;
     }> = [
+      { key: 'other', label: 'Other waste issue', defaultWasteType: 'DRY' },
       { key: 'overflow', label: 'Overflowing Community Bin', defaultWasteType: 'DRY' },
       { key: 'missed', label: 'Missed Door-to-Door Pickup', defaultWasteType: 'WET' },
       { key: 'dumping', label: 'Illegal Open Dumping', defaultWasteType: 'DRY' },
@@ -216,8 +217,27 @@ async function main() {
       });
     }
 
+    // Demo fleet registrations are placeholders for an approved municipal fleet.
+    for (const pickup of [
+      { registration: 'DEMO-WET-01', type: 'Wet waste collection', windowIst: '07:30 – 08:15' },
+      { registration: 'DEMO-DRY-01', type: 'Dry waste collection', windowIst: '09:00 – 09:45' },
+    ]) {
+      await tx.vehicle.upsert({
+        where: { tenantId_registration: { tenantId: tenant.id, registration: pickup.registration } },
+        create: { tenantId: tenant.id, registration: pickup.registration, type: pickup.type, zone: 'Zone A', status: 'INACTIVE' },
+        update: {},
+      });
+      const schedule = await tx.collectionSchedule.findFirst({
+        where: { tenantId: tenant.id, vehicleReg: pickup.registration },
+      });
+      if (!schedule) await tx.collectionSchedule.create({
+        data: { tenantId: tenant.id, vehicleReg: pickup.registration, wardArea: 'Ward 04 · Ramkund Gate',
+          windowIst: pickup.windowIst, frequency: pickup.type, status: 'INACTIVE' },
+      });
+    }
+
     // Seed Collection Schedules if none exist
-    const existingSchedules = await tx.collectionSchedule.count({ where: { tenantId: tenant.id } });
+    const existingSchedules = await tx.collectionSchedule.count({ where: { tenantId: tenant.id, vehicleReg: { notIn: ['DEMO-WET-01', 'DEMO-DRY-01'] } } });
     if (existingSchedules === 0) {
       await tx.collectionSchedule.createMany({
         data: [
@@ -381,7 +401,7 @@ async function main() {
         },
       });
     }
-  });
+  }, { timeout: 120_000 });
 
   console.log(`Seeded Swachh Track tenant "${tenant.name}" (${tenant.slug}).`);
 }

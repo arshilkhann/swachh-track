@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { MobilePortalShell } from '../components/MobilePortalShell';
 import { StatusBadge, WasteTypeBadge } from '../components/StatusBadge';
 import { useApp } from '../context/AppContext';
@@ -8,7 +8,6 @@ export const CitizenDashboardScreen: React.FC = () => {
     currentUser,
     complaints,
     schedules,
-    vehicleRoutes,
     notifications,
     markNotificationRead,
     eventRequests,
@@ -29,8 +28,9 @@ export const CitizenDashboardScreen: React.FC = () => {
   ).length;
   const resolvedCount = citizenComplaints.filter((c) => c.status === 'RESOLVED').length;
 
-  const primarySchedule = schedules.find((s) => s.status === 'ACTIVE') || schedules[0];
-  const liveRoute = vehicleRoutes[0];
+  const [scheduleId, setScheduleId] = useState('');
+  const activeSchedules = schedules.filter(schedule => schedule.status === 'ACTIVE');
+  const primarySchedule = activeSchedules.find(schedule => schedule.id === scheduleId) ?? activeSchedules[0];
   const recentComplaints = citizenComplaints.slice(0, 3);
   const displayName = currentUser?.name || 'Citizen';
 
@@ -207,13 +207,19 @@ export const CitizenDashboardScreen: React.FC = () => {
                   <span>Schedule</span>
                 </span>
               </div>
+              <label className="flex flex-col gap-1">
+                Pickup area and schedule
+                <select value={primarySchedule.id} onChange={event => setScheduleId(event.target.value)}>
+                  {activeSchedules.map(schedule => <option key={schedule.id} value={schedule.id}>
+                    {schedule.wardArea} · {schedule.frequency} · {schedule.windowIst}
+                  </option>)}
+                </select>
+              </label>
               <div className="rounded bg-light-surface-container-low p-3 flex items-center justify-between gap-3">
                 <div>
                   <p className="font-label text-label-md text-navy">{primarySchedule.wardArea}</p>
                   <p className="text-body-sm text-light-on-surface-variant">
-                    {liveRoute
-                      ? `${primarySchedule.vehicle} · Open Track Van for GPS status`
-                      : `${primarySchedule.frequency} · ${primarySchedule.vehicle}`}
+                    {`${primarySchedule.frequency} · ${primarySchedule.vehicle}`}
                   </p>
                 </div>
                 <div className="text-right">

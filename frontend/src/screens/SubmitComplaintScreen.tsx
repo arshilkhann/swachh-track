@@ -16,13 +16,11 @@ export const SubmitComplaintScreen: React.FC = () => {
 
   const [categoryKey, setCategoryKey] = useState<WasteCategoryKey>('overflow');
   const [wasteType, setWasteType] = useState<WasteType>('DRY');
-  const [description, setDescription] = useState(
-    'Community dry waste bin near Ramkund Gate is overflowing onto the pedestrian walkway.'
-  );
+  const [description, setDescription] = useState('');
   const [ward, setWard] = useState(
     wards[0] ? `${wards[0].code} — ${wards[0].name}` : 'Ward 04 — Panchavati'
   );
-  const [area, setArea] = useState('Ramkund Gate');
+  const [area, setArea] = useState('');
   const [latitude, setLatitude] = useState('19.9975');
   const [longitude, setLongitude] = useState('73.7898');
 
@@ -94,6 +92,9 @@ export const SubmitComplaintScreen: React.FC = () => {
       icon: 'water_damage',
       iconColor: 'text-light-secondary',
     },
+    { key: 'debris', label: 'Construction debris', categoryLabel: 'Construction & Demolition Debris', icon: 'construction', iconColor: 'text-warning' },
+    { key: 'animal', label: 'Biomedical waste', categoryLabel: 'Biomedical Hazard & Sanitization', icon: 'medical_services', iconColor: 'text-light-error' },
+    { key: 'other', label: 'Other waste issue', categoryLabel: 'Other waste issue', icon: 'more_horiz', iconColor: 'text-light-primary' },
   ];
 
   const lockLiveGps = () => {

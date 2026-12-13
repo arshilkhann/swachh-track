@@ -446,8 +446,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       navigate('citizen-dashboard');
       return { ok: true };
     } catch (err: unknown) {
-      const msg =
-        (err as { response?: { data?: { message?: string } } })?.response?.data?.message
+      const data = (err as { response?: { data?: { message?: string; errors?: Array<{ message: string }> } } }).response?.data;
+      const msg = data?.errors?.[0]?.message ?? data?.message
         ?? 'Unable to complete registration.';
       return { ok: false, error: msg };
     }

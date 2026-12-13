@@ -1,4 +1,4 @@
-import { runWithTenant } from '../config/database';
+import { runWithTenant, type DbClient } from '../config/database';
 import { env } from '../config/env';
 import { maskMobileNumber } from '../constants';
 import { auditRepository } from '../repositories/audit.repository';
@@ -20,7 +20,7 @@ async function issueSessionTokens(params: {
   user: PublicUser;
   userAgent?: string;
   ipAddress?: string;
-}): Promise<AuthTokensResult> {
+}, transaction?: DbClient): Promise<AuthTokensResult> {
   const accessToken = signAccessToken({
     userId: params.user.id,
     tenantId: params.tenantId,
@@ -31,7 +31,7 @@ async function issueSessionTokens(params: {
     Date.now() + env.JWT_REFRESH_EXPIRES_DAYS * 24 * 60 * 60 * 1000
   );
 
-  await runWithTenant(params.tenantId, (tx) =>
+  const createSession = (tx: DbClient) =>
     sessionRepository.create(tx, {
       tenantId: params.tenantId,
       userId: params.user.id,
@@ -39,8 +39,9 @@ async function issueSessionTokens(params: {
       expiresAt,
       userAgent: params.userAgent,
       ipAddress: params.ipAddress,
-    })
-  );
+    });
+  if (transaction) await createSession(transaction);
+  else await runWithTenant(params.tenantId, createSession);
 
   return { accessToken, refreshToken, user: params.user };
 }
@@ -64,7 +65,7 @@ export const authService = {
 
     const passwordHash = await hashPassword(input.password);
 
-    const createdUser = await runWithTenant(tenant.id, async (tx) => {
+    return runWithTenant(tenant.id, async (tx) => {
       const existing = await userRepository.findByEmailWithHash(tx, tenant.id, input.email);
       if (existing) {
         // Non-enumerating duplicate identity rejection per PRD §10
@@ -79,7 +80,7 @@ export const authService = {
         phone: input.phone,
         passwordHash,
         role: 'CITIZEN',
-        scope: input.scope || 'Ward 04 · Ramkund Gate',
+        scope: input.scope || 'Nashik Municipal Corporation',
         status: 'ACTIVE',
       });
 
@@ -93,14 +94,7 @@ export const authService = {
         requestId: meta.requestId,
       });
 
-      return user;
-    });
-
-    return issueSessionTokens({
-      tenantId: tenant.id,
-      user: createdUser,
-      userAgent: meta.userAgent,
-      ipAddress: meta.ipAddress,
+      return issueSessionTokens({ tenantId: tenant.id, user, userAgent: meta.userAgent, ipAddress: meta.ipAddress }, tx);
     });
   },
 
