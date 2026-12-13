@@ -3,12 +3,13 @@ import { MobilePortalShell } from '../components/MobilePortalShell';
 import { ResilientImage } from '../components/ResilientImage';
 import { STITCH_IMAGES } from '../constants/assets';
 import { useApp } from '../context/AppContext';
-import { WARD_COORDINATES, WASTE_TYPE_OPTIONS } from '../data/seedData';
+import { WASTE_TYPE_OPTIONS } from '../data/seedData';
 import { WasteCategoryKey, WasteType } from '../types';
+import { NMC_DIVISIONS } from '../types';
 import { captureGeotaggedCameraFrame, verifyPhotoExifGps } from '../utils/exifGps';
 
 export const SubmitComplaintScreen: React.FC = () => {
-  const { wards, submitComplaint, deleteCitizenComplaint, navigate, t } = useApp();
+  const { submitComplaint, deleteCitizenComplaint, navigate, t } = useApp();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraPanelRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -17,12 +18,10 @@ export const SubmitComplaintScreen: React.FC = () => {
   const [categoryKey, setCategoryKey] = useState<WasteCategoryKey>('overflow');
   const [wasteType, setWasteType] = useState<WasteType>('DRY');
   const [description, setDescription] = useState('');
-  const [ward, setWard] = useState(
-    wards[0] ? `${wards[0].code} — ${wards[0].name}` : 'Ward 04 — Panchavati'
-  );
+  const [ward, setWard] = useState('');
   const [area, setArea] = useState('');
-  const [latitude, setLatitude] = useState('19.9975');
-  const [longitude, setLongitude] = useState('73.7898');
+  const [latitude, setLatitude] = useState('');
+  const [longitude, setLongitude] = useState('');
 
   // Strict geotag / camera-only start state (no default fake sample photo)
   const [hasPhoto, setHasPhoto] = useState(false);
@@ -98,12 +97,9 @@ export const SubmitComplaintScreen: React.FC = () => {
   ];
 
   const lockLiveGps = () => {
-    const wardPrefix = ward.split(' — ')[0].trim();
-    const fallbackCoords = WARD_COORDINATES[wardPrefix] || { lat: 19.9975, lng: 73.7898 };
-
     if (!navigator.geolocation) {
-      setLatitude(fallbackCoords.lat.toFixed(4));
-      setLongitude(fallbackCoords.lng.toFixed(4));
+      setLatitude('');
+      setLongitude('');
       setGpsStatus('fallback');
       return;
     }
@@ -115,8 +111,8 @@ export const SubmitComplaintScreen: React.FC = () => {
         setGpsStatus('locked');
       },
       () => {
-        setLatitude(fallbackCoords.lat.toFixed(4));
-        setLongitude(fallbackCoords.lng.toFixed(4));
+        setLatitude('');
+        setLongitude('');
         setGpsStatus('fallback');
       },
       { enableHighAccuracy: true, timeout: 6000 }
@@ -163,8 +159,9 @@ export const SubmitComplaintScreen: React.FC = () => {
       hour: '2-digit',
       minute: '2-digit',
     });
-    const lat = latitude.trim() || '19.9975';
-    const lng = longitude.trim() || '73.7898';
+    if (gpsStatus !== 'locked') return;
+    const lat = latitude.trim();
+    const lng = longitude.trim();
     const dataUrl = captureGeotaggedCameraFrame(video, {
       latitude: lat,
       longitude: lng,
@@ -225,8 +222,8 @@ export const SubmitComplaintScreen: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!description.trim() || !area.trim()) {
-      setFormError('Please provide a complaint description and area/locality.');
+    if (!description.trim() || !area.trim() || !ward) {
+      setFormError('Choose an NMC division and enter a locality and complaint description.');
       return;
     }
     if ((latitude.trim() && !longitude.trim()) || (!latitude.trim() && longitude.trim())) {
@@ -501,21 +498,15 @@ export const SubmitComplaintScreen: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <label className="flex flex-col gap-1">
                 <span className="font-label text-label-sm text-light-on-surface">
-                  {t('wardRequired')}
+                  NMC division
                 </span>
                 <select
                   value={ward}
                   onChange={(e) => setWard(e.target.value)}
                   className="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-2.5 py-2 text-body-md text-light-on-surface"
                 >
-                  {wards.map((w) => {
-                    const label = `${w.code} — ${w.name}`;
-                    return (
-                      <option key={w.id} value={label}>
-                        {label}
-                      </option>
-                    );
-                  })}
+                  <option value="">Choose a division</option>
+                  {NMC_DIVISIONS.map(division => <option key={division}>{division}</option>)}
                 </select>
               </label>
               <label className="flex flex-col gap-1">
@@ -633,6 +624,9 @@ export const SubmitComplaintScreen: React.FC = () => {
                 </div>
               </div>
 
+              {gpsStatus === "fallback" && (
+                <p role="alert">GPS is unavailable. Allow location access and reopen the camera to retry.</p>
+              )}
               {cameraError && (
                 <p className="text-body-sm text-warning-container bg-navy-container rounded px-2.5 py-2">
                   {cameraError}
@@ -643,7 +637,7 @@ export const SubmitComplaintScreen: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleCaptureCameraFrame}
-                  disabled={Boolean(cameraError)}
+                  disabled={Boolean(cameraError) || gpsStatus !== "locked"}
                   className="flex-1 py-2 px-3 rounded bg-success text-on-success font-label text-label-sm disabled:opacity-50"
                 >
                   {t('snapGeotagPhotoBtn')}

@@ -1,3 +1,4 @@
+import { NMC_DIVISIONS } from '../constants';
 import { WasteType } from '@prisma/client';
 import { z } from 'zod';
 
@@ -70,7 +71,11 @@ export const updateVehicleStatusSchema = z
 export const createScheduleSchema = z
   .object({
     wardArea: z.string().trim().min(2).max(160),
-    windowIst: z.string().trim().min(3).max(60),
+    division: z.enum(NMC_DIVISIONS),
+    routeCode: z.string().trim().min(2).max(80),
+    sourceRef: z.string().trim().min(3).max(250),
+    streams: z.array(z.enum(['Wet', 'Dry', 'Sanitary', 'Special-care'])).min(1).max(4).transform(items => [...new Set(items)]),
+    windowIst: z.string().trim().regex(/^(?:[01]\d|2[0-3]):[0-5]\d\s*[-–]\s*(?:[01]\d|2[0-3]):[0-5]\d$/, "Enter a 24-hour pickup window"),
     frequency: z.string().trim().min(2).max(120),
     vehicle: z.string().trim().min(4).max(24).transform((v) => v.toUpperCase()),
     effectiveFrom: z.string().datetime().optional(),

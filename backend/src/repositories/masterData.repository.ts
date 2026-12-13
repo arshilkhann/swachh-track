@@ -166,8 +166,22 @@ export const masterDataRepository = {
   },
 
   async listSchedules(db: DbClient, tenantId: string, activeOnly = false) {
+    const vehicles = activeOnly
+      ? await db.vehicle.findMany({ where: { tenantId, status: 'ACTIVE' }, select: { registration: true } })
+      : [];
     return db.collectionSchedule.findMany({
-      where: { tenantId, ...(activeOnly ? { status: 'ACTIVE' } : {}) },
+      where: {
+        tenantId,
+        ...(activeOnly ? {
+          status: 'ACTIVE',
+          division: { not: null },
+          routeCode: { not: null },
+          sourceRef: { not: null },
+          streams: { isEmpty: false },
+          effectiveFrom: { lte: new Date() },
+          vehicleReg: { in: vehicles.map(vehicle => vehicle.registration) },
+        } : {}),
+      },
       orderBy: { createdAt: 'asc' },
     });
   },
@@ -177,6 +191,10 @@ export const masterDataRepository = {
     tenantId: string,
     data: {
       wardArea: string;
+      division: string;
+      routeCode: string;
+      sourceRef: string;
+      streams: string[];
       windowIst: string;
       frequency: string;
       vehicleReg: string;

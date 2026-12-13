@@ -77,7 +77,26 @@ export interface VehicleRecord {
   status: 'Active' | 'Maintenance' | 'Inactive';
 }
 
+export const NMC_DIVISIONS = ['Nashik East', 'Nashik West', 'Nashik Road', 'Satpur', 'Cidco', 'Panchavati'] as const;
+export const COLLECTION_STREAMS = ['Wet', 'Dry', 'Sanitary', 'Special-care'] as const;
+
+export interface ScheduleInput {
+  wardArea: string;
+  division: string;
+  routeCode: string;
+  sourceRef: string;
+  streams: string[];
+  windowIst: string;
+  frequency: string;
+  vehicle: string;
+  effectiveFrom?: string;
+}
+
 export interface CollectionSchedule {
+  division: string | null;
+  routeCode: string | null;
+  sourceRef?: string | null;
+  streams: string[];
   id: string;
   wardArea: string;
   windowIst: string;

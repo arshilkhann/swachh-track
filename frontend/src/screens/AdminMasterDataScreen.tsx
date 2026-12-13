@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { StaffSidebarShell } from '../components/StaffSidebarShell';
 import { useApp } from '../context/AppContext';
-import { UserAccount, UserRole } from '../types';
+import { COLLECTION_STREAMS, NMC_DIVISIONS, UserAccount, UserRole } from '../types';
 
 type MasterTab = 'users' | 'wards' | 'vehicles' | 'schedules';
 
@@ -54,10 +54,16 @@ export const AdminMasterDataScreen: React.FC = () => {
   const [vehType, setVehType] = useState('Tipper Truck');
   const [vehZone, setVehZone] = useState('Zone A');
 
-  const [schedWardArea, setSchedWardArea] = useState('Ward 09 · Jehan Circle');
-  const [schedWindow, setSchedWindow] = useState('08:00 – 09:00');
-  const [schedFreq, setSchedFreq] = useState('Daily (Dry & Wet)');
-  const [schedVehicle, setSchedVehicle] = useState(vehicles[0]?.registration || 'MH-15-GV-4821');
+  const [schedWardArea, setSchedWardArea] = useState('');
+  const [schedDivision, setSchedDivision] = useState('');
+  const [schedRoute, setSchedRoute] = useState('');
+  const [schedSource, setSchedSource] = useState('');
+  const [schedStreams, setSchedStreams] = useState<string[]>([]);
+  const [schedStart, setSchedStart] = useState('');
+  const [schedEnd, setSchedEnd] = useState('');
+  const [schedFreq, setSchedFreq] = useState('');
+  const [schedVehicle, setSchedVehicle] = useState('');
+  const [schedEffectiveDate, setSchedEffectiveDate] = useState('');
 
   const staffUsers = users.filter((u) => u.role !== 'CITIZEN');
   const driverUsers = users.filter((u) => u.role === 'DRIVER');
@@ -129,12 +135,20 @@ export const AdminMasterDataScreen: React.FC = () => {
         notify(`Added vehicle ${vehReg.trim().toUpperCase()}.`);
         setVehReg('');
       } else {
-        if (!schedWardArea.trim() || !schedWindow.trim()) return;
+        if (!schedStreams.length || schedStart === schedEnd) {
+          setSaveError('Choose at least one waste stream and distinct start and end times.');
+          return;
+        }
         await addSchedule({
           wardArea: schedWardArea,
-          windowIst: schedWindow,
+          division: schedDivision,
+          routeCode: schedRoute,
+          sourceRef: schedSource,
+          streams: schedStreams,
+          windowIst: schedStart + " – " + schedEnd,
           frequency: schedFreq,
           vehicle: schedVehicle,
+          effectiveFrom: schedEffectiveDate ? new Date(schedEffectiveDate + "T00:00:00+05:30").toISOString() : undefined,
         });
         notify(`Added collection schedule for ${schedWardArea.trim()}.`);
       }
@@ -539,9 +553,9 @@ export const AdminMasterDataScreen: React.FC = () => {
             <tbody className="divide-y divide-light-outline-variant">
               {schedules.map((sch) => (
                 <tr key={sch.id} className="hover:bg-light-surface-container-low/50">
-                  <td className="px-4 py-3 font-semibold text-navy">{sch.wardArea}</td>
+                  <td className="px-4 py-3 font-semibold text-navy">{sch.wardArea}<p className="text-body-sm font-normal">{sch.division && sch.routeCode ? sch.division + " · " + sch.routeCode : "Unverified legacy schedule"}</p>{sch.sourceRef && <p className="text-body-sm font-normal">{sch.sourceRef}</p>}</td>
                   <td className="px-4 py-3 font-mono text-mono-sm tabular-nums">{sch.windowIst}</td>
-                  <td className="px-4 py-3 text-body-md">{sch.frequency}</td>
+                  <td className="px-4 py-3 text-body-md">{sch.frequency}<p className="text-body-sm">{sch.streams.join(", ")}</p></td>
                   <td className="px-4 py-3 font-mono text-mono-sm">{sch.vehicle}</td>
                   <td className="px-4 py-3">
                     <span
@@ -853,7 +867,7 @@ export const AdminMasterDataScreen: React.FC = () => {
               {activeTab === 'schedules' && (
                 <>
                   <label className="flex flex-col gap-1">
-                    <span className="font-label text-label-md text-navy">{t('th_wa')}</span>
+                    <span className="font-label text-label-md text-navy">Service area / locality</span>
                     <input
                       type="text"
                       required
@@ -863,15 +877,37 @@ export const AdminMasterDataScreen: React.FC = () => {
                     />
                   </label>
                   <label className="flex flex-col gap-1">
-                    <span className="font-label text-label-md text-navy">{t('th_win')}</span>
-                    <input
-                      type="text"
-                      required
-                      value={schedWindow}
-                      onChange={(e) => setSchedWindow(e.target.value)}
-                      className="rounded border border-light-outline-variant px-3 py-2 text-body-md font-mono"
-                    />
+                    NMC division
+                    <select required value={schedDivision} onChange={e => setSchedDivision(e.target.value)}>
+                      <option value="">Choose a division</option>
+                      {NMC_DIVISIONS.map(division => <option key={division}>{division}</option>)}
+                    </select>
                   </label>
+                  <label className="flex flex-col gap-1">
+                    Ghantagadi route code
+                    <input required maxLength={80} value={schedRoute} onChange={e => setSchedRoute(e.target.value)} />
+                  </label>
+                  <label className="flex flex-col gap-1">
+                    NMC or contractor schedule reference
+                    <input required maxLength={250} value={schedSource} onChange={e => setSchedSource(e.target.value)} />
+                  </label>
+                  <label className="flex flex-col gap-1">Effective date (IST)<input type="date" value={schedEffectiveDate} onChange={e => setSchedEffectiveDate(e.target.value)} /></label>
+                  <fieldset className="flex flex-wrap gap-3">
+                    <legend>Waste streams collected</legend>
+                    {COLLECTION_STREAMS.map(stream => (
+                      <label key={stream} className="flex gap-1">
+                        <input type="checkbox" checked={schedStreams.includes(stream)} onChange={e => {
+                          const checked = e.target.checked;
+                          setSchedStreams(previous => checked ? [...previous, stream] : previous.filter(item => item !== stream));
+                        }} />
+                        {stream}
+                      </label>
+                    ))}
+                  </fieldset>
+                  <div className="grid grid-cols-2 gap-2">
+                    <label className="flex flex-col gap-1">Start (IST)<input type="time" required value={schedStart} onChange={e => setSchedStart(e.target.value)} /></label>
+                    <label className="flex flex-col gap-1">End (IST)<input type="time" required value={schedEnd} onChange={e => setSchedEnd(e.target.value)} /></label>
+                  </div>
                   <label className="flex flex-col gap-1">
                     <span className="font-label text-label-md text-navy">{t('th_freq')}</span>
                     <input
@@ -885,11 +921,13 @@ export const AdminMasterDataScreen: React.FC = () => {
                   <label className="flex flex-col gap-1">
                     <span className="font-label text-label-md text-navy">{t('th_veh')}</span>
                     <select
+                      required
                       value={schedVehicle}
                       onChange={(e) => setSchedVehicle(e.target.value)}
                       className="rounded border border-light-outline-variant px-3 py-2 text-body-md bg-light-surface-container-lowest"
                     >
-                      {vehicles.map((v) => (
+                      <option value="">Choose a collection vehicle</option>
+                      {vehicles.filter(v => v.status === "Active").map((v) => (
                         <option key={v.id} value={v.registration}>
                           {v.registration} ({v.type})
                         </option>

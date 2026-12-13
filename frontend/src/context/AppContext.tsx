@@ -69,6 +69,7 @@ import {
   AuditLogEntry,
   CitizenFeedback,
   CollectionSchedule,
+  ScheduleInput,
   ComplaintRecord,
   EventPickupRequest,
   GarbageHotspot,
@@ -214,7 +215,7 @@ interface AppContextValue {
   addWard: (input: { code: string; name: string; zone: string; areas: string[] }) => Promise<void>;
   addVehicle: (input: { registration: string; type: string; zone: string }) => Promise<void>;
   toggleVehicleStatus: (vehicleId: string) => Promise<void>;
-  addSchedule: (input: { wardArea: string; windowIst: string; frequency: string; vehicle: string }) => Promise<void>;
+  addSchedule: (input: ScheduleInput) => Promise<void>;
   toggleScheduleStatus: (scheduleId: string) => Promise<void>;
   refreshDriverTasks: () => Promise<void>;
   refreshQueue: () => Promise<void>;
@@ -807,15 +808,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setVehicles((prev) => prev.map((v) => (v.id === vehicleId ? vehicle : v)));
   };
 
-  const addSchedule = async (input: {
-    wardArea: string; windowIst: string; frequency: string; vehicle: string;
-  }) => {
-    const schedule = await adminCreateScheduleApi({
-      wardArea: input.wardArea,
-      windowIst: input.windowIst,
-      frequency: input.frequency,
-      vehicle: input.vehicle,
-    });
+  const addSchedule = async (input: ScheduleInput) => {
+    const schedule = await adminCreateScheduleApi(input);
     setSchedules((prev) => [...prev, schedule]);
   };
 

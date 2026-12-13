@@ -1,3 +1,4 @@
+import { NMC_DIVISIONS } from '../constants';
 import { ComplaintStatus, FeedbackRating, WasteType } from '@prisma/client';
 import { runWithTenant } from '../config/database';
 import { AuthContext } from '../middlewares/auth.middleware';
@@ -129,7 +130,7 @@ export const complaintService = {
         areaId: resolvedAreaId,
         wardLabel,
         areaLabel: resolvedAreaLabel,
-        zone: resolvedWard?.zone ?? 'Zone A',
+        zone: resolvedWard?.zone ?? NMC_DIVISIONS.find(division => division === input.ward) ?? 'Zone A',
         categoryId: masterCategory?.id ?? null,
         categoryKey: masterCategory?.key ?? input.categoryKey,
         categoryLabel: masterCategory?.label ?? input.categoryLabel ?? input.title,

@@ -1,5 +1,5 @@
 import api from './client';
-import { WardRecord, VehicleRecord, CollectionSchedule } from '../types';
+import { WardRecord, VehicleRecord, CollectionSchedule, ScheduleInput } from '../types';
 
 export interface ApiWard {
   id: string;
@@ -19,6 +19,10 @@ export interface ApiVehicle {
 }
 
 export interface ApiSchedule {
+  division?: string | null;
+  routeCode?: string | null;
+  sourceRef?: string | null;
+  streams?: string[];
   id: string;
   wardArea: string;
   windowIst: string;
@@ -67,6 +71,10 @@ function mapSchedule(s: ApiSchedule): CollectionSchedule {
   return {
     id: s.id,
     wardArea: s.wardArea,
+    division: s.division ?? null,
+    routeCode: s.routeCode ?? null,
+    sourceRef: s.sourceRef,
+    streams: s.streams ?? [],
     windowIst: s.windowIst,
     frequency: s.frequency,
     vehicle: s.vehicle,
@@ -134,12 +142,7 @@ export async function adminUpdateVehicleStatusApi(
   return mapVehicle(data.data.vehicle);
 }
 
-export async function adminCreateScheduleApi(input: {
-  wardArea: string;
-  windowIst: string;
-  frequency: string;
-  vehicle: string;
-}): Promise<CollectionSchedule> {
+export async function adminCreateScheduleApi(input: ScheduleInput): Promise<CollectionSchedule> {
   const { data } = await api.post('/admin/schedules', input);
   return mapSchedule(data.data.schedule);
 }

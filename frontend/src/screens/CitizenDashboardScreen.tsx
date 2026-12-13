@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { MobilePortalShell } from '../components/MobilePortalShell';
 import { StatusBadge, WasteTypeBadge } from '../components/StatusBadge';
 import { useApp } from '../context/AppContext';
+import { NMC_DIVISIONS } from '../types';
 
 export const CitizenDashboardScreen: React.FC = () => {
   const {
@@ -29,7 +30,8 @@ export const CitizenDashboardScreen: React.FC = () => {
   const resolvedCount = citizenComplaints.filter((c) => c.status === 'RESOLVED').length;
 
   const [scheduleId, setScheduleId] = useState('');
-  const activeSchedules = schedules.filter(schedule => schedule.status === 'ACTIVE');
+  const [division, setDivision] = useState<string>('');
+  const activeSchedules = schedules.filter(schedule => schedule.status === 'ACTIVE' && schedule.division === division);
   const primarySchedule = activeSchedules.find(schedule => schedule.id === scheduleId) ?? activeSchedules[0];
   const recentComplaints = citizenComplaints.slice(0, 3);
   const displayName = currentUser?.name || 'Citizen';
@@ -187,7 +189,6 @@ export const CitizenDashboardScreen: React.FC = () => {
 
         <div className="lg:col-span-5 flex flex-col gap-6">
           {/* Scheduled Garbage Collection + Citilinc-style Live Tracking */}
-          {primarySchedule && (
             <section
               aria-label="Scheduled garbage collection"
               className="rounded bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-3 shadow-sm"
@@ -202,32 +203,35 @@ export const CitizenDashboardScreen: React.FC = () => {
                   </span>
                   <h2 className="font-title text-title-md text-navy">{t('schedTitle')}</h2>
                 </div>
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
-                  <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" aria-hidden="true" />
-                  <span>Schedule</span>
-                </span>
               </div>
               <label className="flex flex-col gap-1">
-                Pickup area and schedule
-                <select value={primarySchedule.id} onChange={event => setScheduleId(event.target.value)}>
-                  {activeSchedules.map(schedule => <option key={schedule.id} value={schedule.id}>
-                    {schedule.wardArea} · {schedule.frequency} · {schedule.windowIst}
-                  </option>)}
+                NMC division
+                <select value={division} onChange={event => { setDivision(event.target.value); setScheduleId(""); }}>
+                  <option value="">Choose a division</option>
+                  {NMC_DIVISIONS.map(item => <option key={item}>{item}</option>)}
                 </select>
               </label>
-              <div className="rounded bg-light-surface-container-low p-3 flex items-center justify-between gap-3">
-                <div>
-                  <p className="font-label text-label-md text-navy">{primarySchedule.wardArea}</p>
-                  <p className="text-body-sm text-light-on-surface-variant">
-                    {`${primarySchedule.frequency} · ${primarySchedule.vehicle}`}
-                  </p>
-                </div>
-                <div className="text-right">
-                  <p className="font-mono text-mono-md text-light-primary font-semibold tabular-nums">
-                    {primarySchedule.windowIst}
-                  </p>
-                </div>
-              </div>
+              {primarySchedule ? (
+                <>
+                  <label className="flex flex-col gap-1">
+                    Pickup area and schedule
+                    <select value={primarySchedule.id} onChange={event => setScheduleId(event.target.value)}>
+                      {activeSchedules.map(schedule => (
+                        <option key={schedule.id} value={schedule.id}>
+                          {schedule.wardArea} · {schedule.routeCode} · {schedule.windowIst} IST
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <div className="rounded bg-light-surface-container-low p-3">
+                    <p className="font-label text-label-md text-navy">{primarySchedule.wardArea}</p>
+                    <p>{primarySchedule.windowIst} IST · {primarySchedule.frequency}</p>
+                    <p>{primarySchedule.streams.join(", ")} · {primarySchedule.vehicle}</p>
+                  </div>
+                </>
+              ) : division ? (
+                <p role="status">No verified pickup schedules have been published for {division}.</p>
+              ) : null}
               <button
                 type="button"
                 onClick={() => navigate('citizen-track')}
@@ -239,7 +243,6 @@ export const CitizenDashboardScreen: React.FC = () => {
                 <span>{t('trackCta')}</span>
               </button>
             </section>
-          )}
 
           {/* Request Area Vehicle for Home Event / Program */}
           <section className="rounded bg-light-surface-container-lowest border border-light-outline-variant p-4 flex items-center justify-between gap-3 shadow-sm">

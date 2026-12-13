@@ -60,6 +60,10 @@ export const masterDataService = {
         schedules: schedules.map((s) => ({
           id: s.id,
           wardArea: s.wardArea,
+          division: s.division,
+          routeCode: s.routeCode,
+          ...(!activeOnly ? { sourceRef: s.sourceRef } : {}),
+          streams: s.streams,
           windowIst: s.windowIst,
           frequency: s.frequency,
           vehicle: s.vehicleReg,
@@ -287,6 +291,10 @@ export const masterDataService = {
     return list.map((s) => ({
       id: s.id,
       wardArea: s.wardArea,
+      division: s.division,
+      routeCode: s.routeCode,
+      ...(!activeOnly ? { sourceRef: s.sourceRef } : {}),
+      streams: s.streams,
       windowIst: s.windowIst,
       frequency: s.frequency,
       vehicle: s.vehicleReg,
@@ -299,6 +307,10 @@ export const masterDataService = {
     admin: AuthContext,
     input: {
       wardArea: string;
+      division: string;
+      routeCode: string;
+      sourceRef: string;
+      streams: string[];
       windowIst: string;
       frequency: string;
       vehicle: string;
@@ -311,6 +323,10 @@ export const masterDataService = {
       if (!vehicle || vehicle.status !== 'ACTIVE') throw new NotFoundError('Choose an active collection vehicle');
       const sched = await masterDataRepository.createSchedule(tx, admin.tenantId, {
         wardArea: input.wardArea,
+        division: input.division,
+        routeCode: input.routeCode,
+        sourceRef: input.sourceRef,
+        streams: input.streams,
         windowIst: input.windowIst,
         frequency: input.frequency,
         vehicleReg: vehicle.registration,
@@ -331,6 +347,10 @@ export const masterDataService = {
     return {
       id: created.id,
       wardArea: created.wardArea,
+      division: created.division,
+      routeCode: created.routeCode,
+      sourceRef: created.sourceRef,
+      streams: created.streams,
       windowIst: created.windowIst,
       frequency: created.frequency,
       vehicle: created.vehicleReg,
@@ -387,6 +407,10 @@ export const masterDataService = {
     return {
       id: updated.id,
       wardArea: updated.wardArea,
+      division: updated.division,
+      routeCode: updated.routeCode,
+      sourceRef: updated.sourceRef,
+      streams: updated.streams,
       windowIst: updated.windowIst,
       frequency: updated.frequency,
       vehicle: updated.vehicleReg,

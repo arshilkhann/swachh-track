@@ -75,3 +75,5 @@ export function maskMobileNumber(phone?: string | null): string {
   if (digits.length < 4) return '****';
   return `******${digits.slice(-4)}`;
 }
+
+export const NMC_DIVISIONS = ['Nashik East', 'Nashik West', 'Nashik Road', 'Satpur', 'Cidco', 'Panchavati'] as const;

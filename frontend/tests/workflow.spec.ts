@@ -116,6 +116,8 @@ test('registers and submits a camera complaint from the citizen portal', async (
   await page.locator('button[type=submit]').click();
   await page.getByRole('button', { name: 'Report waste issue', exact: true }).click();
   await page.locator('textarea').fill('Browser smoke test for geotagged photo evidence.');
+  await page.getByRole('combobox', { name: 'NMC division', exact: true }).selectOption('Panchavati');
+  await page.getByLabel('Area / Locality *', { exact: true }).fill('Ramkund Gate');
   await page.getByRole('button', { name: 'Open Geotag Camera' }).click();
   await page.waitForFunction(() => (document.querySelector('video')?.readyState ?? 0) >= 2);
   await page.getByRole('button', { name: 'Capture Geotagged Photo' }).click();

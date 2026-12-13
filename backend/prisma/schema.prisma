@@ -260,6 +260,10 @@ model CollectionSchedule {
   id            String       @id @default(uuid())
   tenantId      String       @map("tenant_id")
   wardArea      String       @map("ward_area")
+  division      String?
+  routeCode     String?      @map("route_code")
+  sourceRef     String?      @map("source_ref")
+  streams       String[]     @default([])
   windowIst     String       @map("window_ist")
   frequency     String
   vehicleReg    String       @map("vehicle_reg")

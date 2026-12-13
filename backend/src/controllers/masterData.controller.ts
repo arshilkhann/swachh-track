@@ -3,7 +3,7 @@ import { masterDataService } from '../services/masterData.service';
 
 export const masterDataController = {
   async getBootstrap(req: Request, res: Response): Promise<void> {
-    const activeOnly = req.query.activeOnly === 'true';
+    const activeOnly = req.auth!.role !== 'ADMIN' || req.query.activeOnly === 'true';
     const data = await masterDataService.getBootstrap(req.auth!.tenantId, activeOnly);
     res.status(200).json({ success: true, data });
   },
@@ -80,7 +80,7 @@ export const masterDataController = {
   async listSchedules(req: Request, res: Response): Promise<void> {
     const schedules = await masterDataService.listSchedules(
       req.auth!.tenantId,
-      req.query.activeOnly === 'true'
+      req.auth!.role !== 'ADMIN' || req.query.activeOnly === 'true'
     );
     res.status(200).json({ success: true, data: { schedules } });
   },
