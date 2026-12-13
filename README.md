@@ -1,8 +1,30 @@
 # Swachh Track
 
-Swachh Track manages municipal waste complaints from citizen submission through supervisor assignment, driver cleanup and supervisor verification. Citizens can track status and receive notifications. Administrators manage master data and review reports and audit history.
+Swachh Track is a municipal waste service portal configured for Nashik. It connects citizen complaint reporting and pickup schedules with supervisor triage, driver fieldwork, and administrative oversight.
 
 The React, TypeScript and Vite frontend calls an Express and TypeScript API under `/api/v1`. Prisma manages the PostgreSQL schema and data access. Evidence downloads require authorization. The backend uses bcrypt, signed JWT access tokens and rotating opaque refresh tokens whose hashes are stored in PostgreSQL.
+
+## Live deployment
+
+- [Swachh Track on Vercel](https://swachh-track-khaki.vercel.app/)
+- [Render API health](https://swachh-track-api.onrender.com/api/v1/health)
+
+## Portal roles
+
+| Role | What they can do |
+| --- | --- |
+| Citizen | Register, report a waste issue with geotagged evidence, track complaint status, and browse published pickup schedules. |
+| Supervisor | Review and prioritize complaints, assign fieldwork, and verify driver evidence. |
+| Driver | Open assigned work, scan a stop QR code where required, and submit cleanup evidence. |
+| Admin | Manage staff, vehicles and collection schedules, and review reports and audit history. |
+
+## Nashik divisions and pickup schedules
+
+Citizens select a division and enter a locality when filing a complaint. The six divisions are Nashik East, Nashik West, Nashik Road, Satpur, Cidco and Panchavati. The complaint categories include **Other waste issue** for reports outside the listed categories.
+
+In the admin portal, open **Master Data → Schedules** to publish a Ghantagadi pickup schedule. Enter the service locality, division, route code, NMC or contractor source reference, active vehicle, collection frequency, and pickup window in IST. A schedule can cover any combination of wet, dry, sanitary and special-care waste. An optional effective date controls when the schedule can appear in the citizen portal.
+
+The resident view shows active, effective schedules with a source reference and an active vehicle. Demo windows remain in the admin records as legacy data. The live resident view will show an empty state for each division until verified routes are entered. Citywide schedule coverage requires NMC or contractor records that identify the service localities, route and vehicle assignments, collection days, and pickup windows.
 
 ## Local setup
 
@@ -70,10 +92,12 @@ For the Playwright suite, use a disposable migrated and seeded database. Start t
 
 1. In Render, create a Blueprint from this repository and select the branch containing `render.yaml`. It provisions the API and PostgreSQL, sets `DATABASE_URL` and generates the JWT secret. Enter the intended Vercel production origin for `FRONTEND_URL`. The API generates Prisma and builds during Render's build, then applies committed migrations before it starts. [Render Blueprint reference](https://render.com/docs/blueprint-spec)
 2. In Vercel, import the same repository, set Root Directory to `frontend`, select Vite and set `VITE_API_URL` to `https://YOUR-API.onrender.com/api/v1`. Deploy. If Vercel assigns a different hostname, update `FRONTEND_URL` on Render and redeploy the API. [Vercel Vite deployment guide](https://vercel.com/i/react-typescript-vite)
-3. For a fresh semester deployment, seed once from a machine with access to the database. In `backend/`, set `NODE_ENV=production`, `SEED_PASSWORD` and `DATABASE_URL` to the external database URL, then run `npm ci`, `npm run prisma:generate` and `npm run db:seed`. Manage access to the seeded staff accounts privately.
-4. Open `https://YOUR-API.onrender.com/api/v1/health`. Confirm database readiness, then sign in on Vercel and check one complaint with evidence.
+3. For a fresh deployment, seed once from a machine with access to the database. In `backend/`, set `NODE_ENV=production`, `SEED_PASSWORD` and `DATABASE_URL` to the external database URL, then run `npm ci --include=dev`, `npm run prisma:generate` and `npm run db:seed`. Manage access to the seeded staff accounts privately.
+4. Open `https://YOUR-API.onrender.com/api/v1/health`. Confirm database readiness, then sign in on Vercel, check the division picker, and submit a test complaint with evidence. Verify that the complaint appears in the supervisor queue.
 
 For Neon, create the API as a Render Node web service rooted at `backend`. Use the build and start commands from `render.yaml` and set `DATABASE_URL` to the Neon direct PostgreSQL connection string with SSL enabled. Supply the remaining production settings from the Blueprint and follow steps 2–4.
+
+For updates, push to the deployment branch and verify that both platforms deploy the expected commit. If Render has automatic deployment disabled, use **Manual Deploy** on the API service. Verify that the Render startup logs report successful migrations before checking the live portal.
 
 ## Known limitations
 
